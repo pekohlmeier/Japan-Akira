@@ -70,9 +70,9 @@ export default function Flights() {
             <li><span className="text-ink">Nonstop beats everything.</span> JAL's SAN–Narita flight skips LAX. Narita is 60–90 min from the city, so plan a car or the Skyliner.</li>
             <li><span className="text-ink">Haneda is the comfort play.</span> 30 min to central Tokyo, but every Haneda option from San Diego connects via LAX or SFO.</li>
             <li><span className="text-ink">Date line.</span> Leave {fmtDate(state.trip.departDate)}, land {fmtDate(schedule.arrival)}. Coming home you land the same calendar day.</li>
-            <li><span className="text-ink">Splurge outbound.</span> Lie-flat matters most on the way out, with a birthday two days later.</li>
+            <li><span className="text-ink">Economy keeps it at $6k.</span> Flights are the biggest lever. If you upgrade, do it with miles, so lie-flat on the way out doesn't come out of the trip budget.</li>
             <li><span className="text-ink">Fare watch.</span> Set Google Flights alerts now. Capital One miles transfer to Aeroplan (ANA, United) and British Airways Avios (JAL). Late-Feb award seats are scarce.</li>
-            <li><span className="text-ink">Seats.</span> Choose together at booking. On JAL 787 business, center pairs suit two friends.</li>
+            <li><span className="text-ink">Seats.</span> Choose together at booking. JAL's 787 economy is 2-4-2, so grab a window pair.</li>
           </ul>
         </Panel>
       </div>

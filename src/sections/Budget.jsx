@@ -1,6 +1,6 @@
 import { Scale } from 'lucide-react'
 import { useStore, lineAmount } from '../lib/store'
-import { AddButton, Avatar, Panel, StatTile, useMoney } from '../components/ui'
+import { AddButton, Avatar, Editable, Panel, StatTile, useMoney } from '../components/ui'
 import BudgetTable, { CATEGORIES } from '../components/BudgetTable'
 
 export default function Budget() {
@@ -9,6 +9,7 @@ export default function Budget() {
   const [a, b] = budget.ids
   const cats = Object.entries(budget.byCat).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1])
   const pct = Math.round((budget.committed / (budget.total || 1)) * 100)
+  const target = Number(state.settings.targetPP) || 0
   const personal = id => state.budget.some(i => i.split === id && i.category !== 'Settlement')
 
   const owes = budget.owes // > 0: b owes a
@@ -27,9 +28,27 @@ export default function Budget() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatTile label="Trip total" value={money(budget.total)} sub="Estimate for two" />
-        <StatTile label={`${traveler(a).name}'s share`} value={money(budget.per[a])} sub={personal(a) ? 'Half of shared + personal' : 'Half of shared'} />
-        <StatTile label={`${traveler(b).name}'s share`} value={money(budget.per[b])} sub={personal(b) ? 'Half of shared + personal' : 'Half of shared'} />
+        <StatTile label="Trip total" value={money(budget.total)}>
+          <div className="text-[12px] text-muted">
+            Estimate for two · target <span className="font-mono text-ink"><Editable type="number" value={target} display={money(target)} label="per-person target"
+              onSave={v => set('settings.targetPP', Number(v) || 0, `Per-person target → $${v}`)} /></span> each
+          </div>
+        </StatTile>
+        {[a, b].map(id => {
+          const share = budget.per[id]
+          const over = target > 0 && share > target
+          return (
+            <StatTile key={id} label={`${traveler(id).name}'s share`} value={money(share)} accent={over ? 'text-verm' : ''}
+              sub={personal(id) ? 'Half of shared + personal' : 'Half of shared'}>
+              {target > 0 && <>
+                <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className={`h-full ${over ? 'bg-verm' : 'bg-cyan'}`} style={{ width: `${Math.min(100, (share / target) * 100)}%` }} /></div>
+                <div className={`mt-2 text-[12px] ${over ? 'text-verm' : 'text-muted'}`}>
+                  {over ? `${money(share - target)} over the ${money(target)} target` : `${money(target - share)} left of ${money(target)}`}
+                </div>
+              </>}
+            </StatTile>
+          )
+        })}
         <StatTile label="Committed vs estimate" value={money(budget.committed)}>
           <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-cyan" style={{ width: `${pct}%` }} /></div>
           <div className="mt-2 text-[12px] text-muted">{pct}% booked or paid · of {money(budget.total)}</div>

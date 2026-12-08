@@ -6,9 +6,9 @@ import TransferTimeline, { buildTransfers } from '../components/TransferTimeline
 
 const TIPS = [
   { icon: CreditCard, title: 'Skip the JR Pass', body: 'The 7-day nationwide pass (¥50,000) costs more than your two long Shinkansen rides (about ¥29,000 reserved). Buy point-to-point on smartEX; Suica in Apple Wallet covers the rest.' },
-  { icon: TrainFront, title: 'Green Car is worth it', body: 'About ¥5,000 more per ride for wide 2+2 seats, quiet and room for bags. Book together so you sit side by side.' },
+  { icon: TrainFront, title: 'Reserved seats are plenty', body: 'Standard reserved cars are clean, quiet and on time. Book seats D+E together so you sit side by side. Green Car is about ¥5,000 more per ride if you want to splurge on one leg.' },
   { icon: Luggage, title: 'Forward your luggage', body: 'Hotels send bags ahead by takkyubin for about ¥2,500 each, arriving next day. Ride the bullet train with a daypack.' },
-  { icon: Car, title: 'Taxis', body: 'Use the GO app in Tokyo, Kyoto and Osaka. After 12 hours in the air, a pre-booked car from Narita is a fair birthday-week luxury.' },
+  { icon: Car, title: 'Taxis', body: 'Use the GO app in Tokyo, Kyoto and Osaka. From Narita the N’EX or Skyliner beats a ¥30,000 taxi; save cabs for late nights.' },
   { icon: Smartphone, title: 'Navigation', body: 'Google Maps transit directions are excellent in Japan, down to platform numbers. Download offline maps for every base.' },
   { icon: Plane, title: 'Airports', body: "Narita → Tokyo Station is ~60 min by N'EX; Haneda → central Tokyo 20–30 min. Leave for Narita 3.5 h before departure." },
 ]
