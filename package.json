@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "homepage": "https://pekohlmeier.github.io/japan40",
+  "homepage": "https://pekohlmeier.github.io/Japan-Akira",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
