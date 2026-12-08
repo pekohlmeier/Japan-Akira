@@ -20,7 +20,7 @@ export const SEED = {
       owns: 'Flights · music & nightlife · hikes',
     },
     {
-      id: 't2', name: 'Best Friend', color: '#1E3A5F', initials: 'BF',
+      id: 't2', name: 'Loup', color: '#1E3A5F', initials: 'L',
       tagline: 'Co-pilot & birthday accomplice',
       interests: 'Add interests…',
       notes: 'Add preferences, dietary needs, must-dos…',
@@ -406,7 +406,7 @@ export const SEED = {
     { id: 'b14', category: 'Prep', label: 'Travel insurance ×2', amount: 320, split: 'even', paidBy: null, status: 'estimate' },
     { id: 'b15', category: 'Prep', label: 'eSIMs ×2', amount: 60, split: 'even', paidBy: null, status: 'estimate' },
     { id: 'b16', category: 'Shopping', label: 'Paul: records & bass gear', amount: 1200, split: 't1', paidBy: null, status: 'estimate' },
-    { id: 'b17', category: 'Shopping', label: 'Best Friend: shopping', amount: 800, split: 't2', paidBy: null, status: 'estimate' },
+    { id: 'b17', category: 'Shopping', label: 'Loup: shopping', amount: 800, split: 't2', paidBy: null, status: 'estimate' },
   ],
 
   decisions: [
@@ -417,7 +417,7 @@ export const SEED = {
       votes: {}, decided: null, note: '' },
     { id: 'd3', question: 'First Tokyo base', options: [{ id: 'trunk', label: 'Shibuya-Harajuku (Trunk)' }, { id: 'shimo', label: 'Shimokitazawa area' }, { id: 'east', label: 'East side (Kuramae / Kiyosumi)' }, { id: 'lux', label: 'Otemachi luxe (Hoshinoya)' }],
       votes: {}, decided: null, note: '' },
-    { id: 'd4', question: 'Birthday dinner style', options: [{ id: 'sushi', label: 'Sushi omakase' }, { id: 'kaiseki', label: 'Kaiseki' }, { id: 'teppan', label: 'Teppanyaki' }, { id: 'surprise', label: 'Friend\'s surprise' }],
+    { id: 'd4', question: 'Birthday dinner style', options: [{ id: 'sushi', label: 'Sushi omakase' }, { id: 'kaiseki', label: 'Kaiseki' }, { id: 'teppan', label: 'Teppanyaki' }, { id: 'surprise', label: 'Loup\'s surprise' }],
       votes: {}, decided: null, note: '' },
     { id: 'd5', question: 'Kyoto stay style', options: [{ id: 'machiya', label: 'Private machiya' }, { id: 'ace', label: 'Design hotel' }, { id: 'lux', label: 'Luxury + onsen' }],
       votes: {}, decided: null, note: '' },

@@ -7,12 +7,24 @@ const Ctx = createContext(null)
 
 export const uid = () => Math.random().toString(36).slice(2, 9)
 
+// One-time renames for plans saved before the companion had a name. Only
+// touches values still at their old placeholder, so user edits are kept.
+function migrate(s) {
+  const swap = (v, from, to) => (v === from ? to : v)
+  return {
+    ...s,
+    travelers: (s.travelers || []).map(t => (t.id === 't2' && t.name === 'Best Friend' ? { ...t, name: 'Loup', initials: swap(t.initials, 'BF', 'L') } : t)),
+    budget: (s.budget || []).map(b => ({ ...b, label: swap(b.label, 'Best Friend: shopping', 'Loup: shopping') })),
+    decisions: (s.decisions || []).map(d => ({ ...d, options: (d.options || []).map(o => ({ ...o, label: swap(o.label, "Friend's surprise", "Loup's surprise") })) })),
+  }
+}
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null')
     if (!saved || saved.seedVersion !== SEED_VERSION) return structuredClone(SEED)
     // Fill in any top-level collections added after this browser first saved.
-    return { ...structuredClone(SEED), ...saved }
+    return migrate({ ...structuredClone(SEED), ...saved })
   } catch {
     return structuredClone(SEED)
   }
@@ -58,7 +70,7 @@ export function StoreProvider({ children }) {
   }, [])
 
   const replaceAll = useCallback((next, log) => {
-    setState(withLog({ ...structuredClone(SEED), ...next }, log))
+    setState(withLog(migrate({ ...structuredClone(SEED), ...next }), log))
   }, [])
 
   const reset = useCallback(() => setState(structuredClone(SEED)), [])

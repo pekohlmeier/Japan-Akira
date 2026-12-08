@@ -146,7 +146,7 @@ export function Sidebar({ sections, active, go }) {
       <div className="p-3 lg:p-4">
         <div className="hidden rounded-card border border-line bg-bg p-4 lg:block">
           <div className="label">Sync · Export & import</div>
-          <p className="mb-3 mt-2 text-[13px] leading-snug text-ink/80">Edit, export the plan file, send it. Your friend imports it.</p>
+          <p className="mb-3 mt-2 text-[13px] leading-snug text-ink/80">Edit, export the plan file, send it. Loup imports it.</p>
           <BackupButtons />
         </div>
         <div className="lg:hidden"><BackupButtons compact /></div>
