@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {               /* Japan Modern · day */
+  --bg: 245 240 230;  --bg-2: 239 232 218; --surface: 255 253 248; --raised: 237 229 214;
+  --text: 28 26 23;   --muted: 92 85 75;
+  --cyan: 29 92 115;  --amber: 140 84 20;  --verm: 179 48 28;  --on-verm: 255 248 242; --on-accent: 245 240 230;
+  --tokyo: 29 92 115; --kyoto: 140 84 20;  --osaka: 138 58 143; --fuji: 59 91 160; --san: 92 85 75;
+  --line: rgb(52 42 30 / .14); --line-2: rgb(52 42 30 / .32);
+  --glass: rgb(255 253 248 / .86);
+  --glow-cyan: none; --glow-amber: none; --glow-verm: none;
+  --lift: 0 1px 2px rgb(52 42 30 / .06), 0 12px 32px rgb(52 42 30 / .08);
+  --kanji: rgb(52 42 30 / .07);
+  --hero: radial-gradient(70% 90% at 90% 0%, rgb(140 84 20 / .10), transparent 60%), linear-gradient(180deg, #E6DDCA, #F5F0E6);
+  --photo: linear-gradient(160deg, #D9CFBC, #C9BBA2 55%, #B3A080);
+  color-scheme: light;
+}
+.dark {               /* Neo-Tokyo · night */
+  --bg: 5 7 10;       --bg-2: 10 14 19;    --surface: 15 21 28;   --raised: 21 29 38;
+  --text: 233 238 241; --muted: 147 161 173;
+  --cyan: 98 227 255; --amber: 255 179 92; --verm: 255 91 63;   --on-verm: 20 8 5; --on-accent: 5 7 10;
+  --tokyo: 98 227 255; --kyoto: 255 179 92; --osaka: 229 140 255; --fuji: 157 184 255; --san: 147 161 173;
+  --line: rgb(140 225 255 / .12); --line-2: rgb(140 225 255 / .30);
+  --glass: rgb(14 20 27 / .68);
+  --glow-cyan: 0 0 18px rgb(98 227 255 / .35); --glow-amber: 0 0 18px rgb(255 179 92 / .35); --glow-verm: 0 0 24px rgb(255 91 63 / .32);
+  --lift: 0 0 0 1px rgb(140 225 255 / .04), 0 24px 48px rgb(0 0 0 / .45);
+  --kanji: rgb(140 225 255 / .10);
+  --hero: radial-gradient(80% 90% at 85% 0%, rgb(98 227 255 / .16), transparent 60%), radial-gradient(70% 80% at 8% 45%, rgb(255 179 92 / .12), transparent 65%), linear-gradient(180deg, #0C141C, #05070A);
+  --photo: linear-gradient(160deg, #0E1A24, #121826 45%, #2A1A14);
+  color-scheme: dark;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-bg text-ink font-sans text-body antialiased; transition: background-color 420ms cubic-bezier(.65,0,.35,1), color 420ms cubic-bezier(.65,0,.35,1); }
+  :focus-visible { outline: 2px solid rgb(var(--cyan)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--cyan) / .25); }
+  input[type='date']::-webkit-calendar-picker-indicator { opacity: .6; cursor: pointer; }
+}
+
+@layer components {
+  .glass { @apply rounded-card border border-line bg-glass shadow-lift backdrop-blur-glass; }
+  .eyebrow { @apply font-mono text-eyebrow uppercase text-muted; }
+  .label { @apply font-mono text-label uppercase text-muted; }
+  .panel-title { @apply font-display font-wide text-[14px] font-semibold uppercase tracking-[0.16em] text-ink; }
+  .chip { @apply inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-chip border px-2.5 text-[11px] font-medium; }
+  .btn { @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl px-3.5 text-[13px] font-medium transition-colors duration-base ease-out active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-cyan text-on-accent hover:bg-cyan/90 dark:shadow-glow-cyan; }
+  .btn-outline { @apply btn border border-line-2 text-ink hover:bg-raised; }
+  .btn-ghost { @apply btn text-muted hover:bg-raised hover:text-ink; }
+  .input { @apply w-full rounded-lg border border-line-2 bg-bg-2 px-3 py-2 text-body text-ink outline-none transition-colors duration-base focus:border-cyan dark:focus:shadow-glow-cyan; }
+  .hairline { @apply border-line; }
+}
+
+@layer utilities {
+  .font-wide { font-stretch: 125%; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { scrollbar-width: none; }
+  .fade-3 { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+}
+
+.screen-in { animation: screenIn 420ms cubic-bezier(.2,.7,.2,1); }
+@keyframes screenIn { from { opacity: 0 } to { opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+@media print { aside, nav, .no-print { display: none !important; } }
+
+/* Route map: luminous strokes at night only */
+.dark .route-glow { filter: drop-shadow(0 0 5px currentColor); }
