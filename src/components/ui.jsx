@@ -159,7 +159,7 @@ export function Panel({ title, action, actionLabel = 'View all', right, children
         <header className="mb-4 flex items-start justify-between gap-3">
           <h2 className="panel-title flex items-center gap-2 whitespace-nowrap">{Icon && <Icon className="h-4 w-4 text-cyan" strokeWidth={1.6} />}{title}</h2>
           {right}
-          {action && <button onClick={action} className="shrink-0 text-right text-[12px] text-cyan underline underline-offset-4 hover:no-underline">{actionLabel}</button>}
+          {action && <button onClick={action} className="min-w-0 text-right text-[12px] text-cyan underline underline-offset-4 hover:no-underline">{actionLabel}</button>}
         </header>
       )}
       {children}

@@ -1,54 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { SEED, SEED_VERSION } from '../data/seed'
 import { buildSchedule, stayNights } from './schedule'
+import { migrate } from './migrations'
 
 const KEY = 'japan40:state'
 const Ctx = createContext(null)
 
 export const uid = () => Math.random().toString(36).slice(2, 9)
-
-// Upgrades for plans saved under an older seed. Each step only touches values
-// still at their old default, so anything the travelers edited is kept.
-const swap = (v, from, to) => (v === from ? to : v)
-function migrate(s) {
-  s = {
-    ...s,
-    settings: { ...SEED.settings, ...s.settings },
-    travelers: (s.travelers || []).map(t => (t.id === 't2' && t.name === 'Best Friend' ? { ...t, name: 'Loup', initials: swap(t.initials, 'BF', 'L') } : t)),
-    budget: (s.budget || []).map(b => ({ ...b, label: swap(b.label, 'Best Friend: shopping', 'Loup: shopping') })),
-    decisions: (s.decisions || []).map(d => ({ ...d, options: (d.options || []).map(o => ({ ...o, label: swap(o.label, "Friend's surprise", "Loup's surprise") })) })),
-  }
-  return (s.migrations || []).includes('budget6k') ? s : budget6k(s)
-}
-
-// Premium plan (~$12.8k each) → $6k-each plan. Runs once per saved plan.
-const OLD_BUDGET = { b1: 5200, b2: 750, b3: 1100, b4: 600, b5: 650, b6: 1300, b7: 540, b8: 700, b9: 150, b10: 3380, b11: 900, b12: 800, b13: 1400, b16: 1200 }
-function budget6k(s) {
-  const seedOf = (col, id) => SEED[col].find(x => x.id === id)
-  const budget = s.budget.map(b => {
-    const key = b.stayId ? 'rate' : 'amount'
-    if (OLD_BUDGET[b.id] == null || Number(b[key]) !== OLD_BUDGET[b.id] || b.status !== 'estimate') return b
-    const n = seedOf('budget', b.id)
-    return { ...b, label: n.label, [key]: n[key] }
-  })
-  const flights = s.flights.map(f => (f.id === 'f1' && f.pricePP === 2600 && f.cabin === 'Premium Economy'
-    ? { ...f, ...pick(seedOf('flights', 'f1'), ['cabin', 'alt', 'pricePP', 'notes']) } : f))
-  const demote = ['h1', 'h5', 'h7', 'h10', 'h13']
-  const added = SEED.accommodations.filter(h => ['h15', 'h16', 'h17', 'h18'].includes(h.id) && !s.accommodations.some(x => x.id === h.id))
-  const accommodations = [...added, ...s.accommodations.map(h => {
-    if (demote.includes(h.id) && h.status === 'shortlist' && h.fav) return { ...h, status: 'idea', fav: false }
-    if (h.id === 'h11' && h.status === 'idea' && !h.fav) return { ...h, status: 'shortlist', fav: true }
-    return h
-  })]
-  const decisions = s.decisions.map(d => {
-    if (d.id === 'd2' && !d.options.some(o => o.id === 'y')) return { ...d, options: [{ id: 'y', label: 'Economy (fits $6k)' }, ...d.options] }
-    if (d.id === 'd3') return { ...d, options: d.options.map(o => ({ ...o, label: swap(o.label, 'Shibuya-Harajuku (Trunk)', 'Shibuya (Tokyu Stay)') })) }
-    return d
-  })
-  const reservations = s.reservations.map(r => (r.id === 'r1' ? { ...r, note: swap(r.note, 'Premium cabins sell out on Feb travel. Price-watch now.', seedOf('reservations', 'r1').note) } : r))
-  return { ...s, budget, flights, accommodations, decisions, reservations, migrations: [...(s.migrations || []), 'budget6k'] }
-}
-const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]))
 
 function load() {
   let saved

@@ -30,7 +30,9 @@ export default function Itinerary() {
 
   // Ideas: this city's first, then elsewhere. Anything already on the day is left out.
   const all = [
-    ...state.adventures.filter(a => a.day == null).map(a => ({ id: a.id, src: 'adventure', title: a.title, sub: `Hike · ${CITIES[a.city]?.name}`, why: a.why, type: 'adventure', city: a.city })),
+    ...state.adventures
+      .filter(a => a.day == null && !(a.date && (a.date < state.trip.departDate || a.date > state.trip.returnDate))) // skip fixed-date events outside the trip
+      .map(a => ({ id: a.id, src: 'adventure', title: a.title, sub: `${a.level === 'Spectator' || a.date ? 'Event' : 'Hike'} · ${CITIES[a.city]?.name}`, why: a.why, type: 'adventure', city: a.city })),
     ...state.experiences.filter(e => e.fav).map(e => ({ id: e.id, src: 'experience', title: e.title, sub: `${KIND[e.kind]?.[1] || 'Idea'} · ${CITIES[e.city]?.name}`, why: e.why, type: KIND[e.kind]?.[0] || 'see', city: e.city })),
   ].filter(i => !plan.activities.some(a => a.title === i.title))
   const ideas = [...all.filter(i => i.city === here), ...all.filter(i => i.city !== here)].slice(0, 6)
