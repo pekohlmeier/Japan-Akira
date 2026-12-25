@@ -16,12 +16,12 @@ export default {
       fontFamily: {
         display: ['Archivo', 'Inter', 'sans-serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        mono: ['"Share Tech Mono"', '"JetBrains Mono"', 'ui-monospace', 'monospace'],
         jp: ['"Shippori Mincho"', 'serif'],
       },
       fontSize: {
-        eyebrow: ['11px', { lineHeight: '1.4', letterSpacing: '0.18em' }],
-        label: ['11px', { lineHeight: '1.4', letterSpacing: '0.14em' }],
+        eyebrow: ['12px', { lineHeight: '1.4', letterSpacing: '0.18em' }],
+        label: ['12px', { lineHeight: '1.4', letterSpacing: '0.14em' }],
         body: ['14px', { lineHeight: '1.5' }],
         lead: ['19px', { lineHeight: '1.5' }],
         'display-sm': ['22px', { lineHeight: '1.1' }],
@@ -30,7 +30,8 @@ export default {
         'display-xl': ['104px', { lineHeight: '0.95', letterSpacing: '0.08em' }],
       },
       spacing: { 4.5: '18px', 13: '52px', 18: '72px' },
-      borderRadius: { chip: '999px', card: '16px', hero: '22px' },
+      // Hard-edged, industrial corners (round avatars and toggles still use rounded-full).
+      borderRadius: { chip: '3px', card: '4px', hero: '6px', lg: '4px', xl: '5px' },
       boxShadow: { 'glow-cyan': 'var(--glow-cyan)', 'glow-amber': 'var(--glow-amber)', 'glow-verm': 'var(--glow-verm)', lift: 'var(--lift)' },
       backgroundImage: { hero: 'var(--hero)', photo: 'var(--photo)' },
       backdropBlur: { glass: '14px' },

@@ -10,7 +10,7 @@ export function useMode() {
   const [mode, setMode] = useState(() => (document.documentElement.classList.contains('dark') ? 'night' : 'day'))
   useEffect(() => {
     document.documentElement.classList.toggle('dark', mode === 'night')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'night' ? '#05070A' : '#F5F0E6')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'night' ? '#04060B' : '#ECCFAA')
     try { localStorage.setItem(MODE_KEY, mode) } catch { /* private mode */ }
   }, [mode])
   return [mode, () => setMode(m => (m === 'night' ? 'day' : 'night'))]
@@ -53,7 +53,7 @@ export function CurrencyToggle({ wide }) {
 export function ModeToggle({ mode, onToggle }) {
   const night = mode === 'night'
   return (
-    <button onClick={onToggle} aria-label={night ? 'Switch to day mode' : 'Switch to night mode'} title={night ? 'Japan Modern (day)' : 'Neo-Tokyo (night)'}
+    <button onClick={onToggle} aria-label={night ? 'Switch to day mode' : 'Switch to night mode'} title={night ? 'Dust (day)' : 'Neon rain (night)'}
       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-2 text-ink transition-colors duration-base hover:bg-raised">
       {night ? <Sun className="h-[17px] w-[17px]" strokeWidth={1.6} /> : <Moon className="h-[17px] w-[17px]" strokeWidth={1.6} />}
     </button>
@@ -68,7 +68,7 @@ export function BackupButtons({ compact, long }) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `japan40-plan-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `bullet-train-blues-plan-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -78,7 +78,7 @@ export function BackupButtons({ compact, long }) {
     file.text().then(txt => {
       try {
         const next = JSON.parse(txt)
-        if (!next.trip || !next.travelers) throw new Error("That file isn't a JAPAN 40 plan.")
+        if (!next.trip || !next.travelers) throw new Error("That file isn't a plan from this app.")
         if (confirm("Replace this browser's plan with the imported file?")) replaceAll(next, `Imported a plan file (${file.name})`)
       } catch (err) { alert(err.message) }
     })
@@ -95,14 +95,29 @@ export function BackupButtons({ compact, long }) {
 }
 
 // ── Brand ───────────────────────────────────────────────────────────────────
+// "Bullet Train Blues: The Midnight Kanji Haul" → main title, subtitle, and the word that glows
+// (the one with a digit, like "40", or else the main title's last word).
+export function splitTitle(title = '') {
+  const [main, ...rest] = title.split(/:\s*/)
+  const words = main.trim().split(/\s+/)
+  const digit = words.findIndex(w => /\d/.test(w))
+  return { words, sub: rest.join(': '), hot: digit >= 0 ? digit : words.length - 1 }
+}
+export const TITLE_KANJI = '新幹線ブルース'
+
 export function Wordmark({ size = 'md' }) {
+  const { state } = useStore()
   const big = size === 'md'
+  const { words, sub, hot } = splitTitle(state.trip.title)
+  const lead = words.filter((_, i) => i !== hot).join(' ')
   return (
-    <div className="flex items-start gap-1.5">
-      <span className={`font-display font-wide font-light uppercase tracking-[0.18em] ${big ? 'text-[19px]' : 'text-[17px]'}`}>
-        Japan <span className="font-semibold tracking-[0.06em] text-verm">40</span>
-      </span>
-      {big && <span className="font-jp text-[11px] leading-[1.15] text-muted [writing-mode:vertical-rl]">日本</span>}
+    <div className="min-w-0 leading-none">
+      <div className={`font-display font-wide font-light uppercase tracking-[0.14em] ${big ? 'text-[13px]' : 'text-[12px]'}`}>{lead}</div>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span className={`neon flicker font-display font-wide font-semibold uppercase tracking-[0.1em] text-cyan ${big ? 'text-[22px]' : 'text-[18px]'}`}>{words[hot]}</span>
+        <span className="neon-soft whitespace-nowrap font-jp text-[11px] text-verm">新幹線</span>
+      </div>
+      {big && sub && <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{sub}</div>}
     </div>
   )
 }
@@ -110,7 +125,7 @@ export function Wordmark({ size = 'md' }) {
 function RailLogo() {
   return (
     <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line-2">
-      <span className="font-display font-wide text-[15px] font-semibold text-verm">40</span>
+      <span className="neon font-display font-wide text-[15px] font-semibold text-verm">40</span>
     </div>
   )
 }
@@ -124,7 +139,7 @@ export function Sidebar({ sections, active, go }) {
         <span className="lg:hidden"><RailLogo /></span>
         <div className="hidden lg:block">
           <Wordmark />
-          <div className="mt-5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+          <div className="caret mt-5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
             {fmtDate(state.trip.departDate, { month: 'short', day: '2-digit' })} — {fmtDate(state.trip.returnDate, { month: 'short', day: '2-digit' })} · {state.trip.returnDate.slice(0, 4)}
           </div>
         </div>
@@ -138,7 +153,10 @@ export function Sidebar({ sections, active, go }) {
               <span className="hidden w-5 shrink-0 font-mono text-[10px] text-muted lg:inline">{n}</span>
               <Icon className="h-[17px] w-[17px] shrink-0 text-muted" strokeWidth={1.6} />
               <span className="hidden leading-snug lg:inline">{label}</span>
-              {on && <span className="absolute right-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-cyan dark:shadow-glow-cyan" />}
+              {on && <>
+                <span className="absolute inset-y-2 left-0 w-[2px] bg-verm dark:shadow-glow-verm" />
+                <span className="absolute right-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-cyan dark:shadow-glow-cyan" />
+              </>}
             </button>
           )
         })}
@@ -157,9 +175,9 @@ export function Sidebar({ sections, active, go }) {
 
 export function TopBar({ section, mode, onToggleMode }) {
   return (
-    <header className={`border-b border-line px-5 py-6 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-8 sm:py-7 lg:px-10 ${section.id === 'overview' ? 'hidden sm:flex' : ''}`}>
+    <header className={`hud-rule border-b border-line px-5 py-6 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-8 sm:py-7 lg:px-10 ${section.id === 'overview' ? 'hidden sm:flex' : ''}`}>
       <div className="min-w-0">
-        <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-cyan">{section.n} · {section.eyebrow || section.label}</div>
+        <div className="neon-soft font-mono text-[11px] uppercase tracking-[0.18em] text-cyan">{section.n} · {section.eyebrow || section.label}</div>
         <h1 className="mt-2 flex flex-wrap items-baseline gap-x-3 font-display font-wide text-[26px] font-[250] leading-tight sm:text-display-md">
           {section.title}
           <span className="font-jp text-[18px] font-medium text-muted sm:text-[20px]">{section.kanji}</span>

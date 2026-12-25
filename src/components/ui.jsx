@@ -258,9 +258,12 @@ export function ExtLink({ href, children = 'Open' }) {
 export function useMoney() {
   const { state } = useStore()
   const { currency, fx } = state.settings
-  return usd => {
+  // `exact` keeps the cents on a real charge (e.g. a paid ticket); totals stay rounded.
+  return (usd, exact = false) => {
     const n = Number(usd) || 0
-    return currency === 'JPY' ? '¥' + Math.round(n * fx).toLocaleString('en-US') : '$' + Math.round(n).toLocaleString('en-US')
+    if (currency === 'JPY') return '¥' + Math.round(n * fx).toLocaleString('en-US')
+    if (exact && !Number.isInteger(n)) return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    return '$' + Math.round(n).toLocaleString('en-US')
   }
 }
 
@@ -298,9 +301,9 @@ export function Countdown({ target, label, tone = 'cyan', done, icon: Icon, sub,
       <div className={`flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] ${tc}`}>{Icon && <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />}{label}</div>
       {t ? (
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
-          <span className="font-display font-wide text-[56px] font-light leading-none tabular">{t.d}</span>
+          <span className="neon-soft font-display font-wide text-[56px] font-light leading-none tabular">{t.d}</span>
           <span className="text-[15px] text-muted">days</span>
-          <span className={`font-mono text-[22px] tabular ${tc}`} aria-label={`${t.h} hours ${t.m} minutes`}>{pad(t.h)}:{pad(t.m)}:{pad(t.s)}</span>
+          <span className={`neon font-mono text-[22px] tabular ${tc}`} aria-label={`${t.h} hours ${t.m} minutes`}>{pad(t.h)}:{pad(t.m)}:{pad(t.s)}</span>
         </div>
       ) : <div className="mt-3 font-display font-wide text-display-sm">{done}</div>}
       {sub && <div className="mt-3 text-[12px] text-ink/80">{sub}</div>}

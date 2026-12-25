@@ -16,7 +16,7 @@ export default function Itinerary() {
   const live = schedule.days.find(d => d.date === todayJST())?.index
   const [sel, setSel] = useState(() => {
     const saved = sessionStorage.getItem('japan40:day')
-    return live ?? (saved !== null && Number.isFinite(+saved) ? +saved : 2)
+    return live ?? (saved !== null && Number.isFinite(+saved) ? +saved : Math.max(0, schedule.days.findIndex(d => d.isBirthday)))
   })
   const idx = Math.max(0, Math.min(sel, schedule.days.length - 1))
   useEffect(() => { sessionStorage.setItem('japan40:day', String(idx)) }, [idx])

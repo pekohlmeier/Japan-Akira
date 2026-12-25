@@ -36,9 +36,9 @@ export function todayLocal() {
 // Transit between bases: approximate, for planning. Prices are per person, verify before travel.
 export const LEG_INFO = {
   'sandiego>tokyo': {
-    mode: 'Flight', duration: '~11h 45m nonstop',
-    detail: 'JAL flies SAN → Narita nonstop daily (JL65). Otherwise connect via LAX or SFO into Haneda, which is much closer to central Tokyo.',
-    cost: 'See Flights', icon: 'plane',
+    mode: 'United via SFO · booked', duration: '~14h 20m door to gate',
+    detail: 'UA2274 SAN 7:30 AM → SFO 9:15 AM, a 1h 05m connection, then UA875 SFO 10:20 AM → Haneda 2:50 PM the next day. Haneda is about 45 min from Shibuya.',
+    cost: 'Paid · see Flights', icon: 'plane',
   },
   'tokyo>kyoto': {
     mode: 'Tokaido Shinkansen · Nozomi', duration: '2h 15m',
@@ -66,9 +66,9 @@ export const LEG_INFO = {
     cost: '≈ ¥14,700 reserved · ≈ ¥20,000 Green Car', icon: 'train',
   },
   'tokyo>sandiego': {
-    mode: 'Flight', duration: '~10h',
-    detail: 'JAL JL66 leaves Narita in the late afternoon and lands in San Diego the same calendar day. Allow 90 min from central Tokyo to Narita, 30–40 min to Haneda.',
-    cost: 'See Flights', icon: 'plane',
+    mode: 'United via SFO · booked', duration: '~17h gate to gate',
+    detail: 'UA876 Haneda 6:25 PM → SFO 11:15 AM the same day. Clear US customs and re-check bags at SFO, then UA1561 4:35 PM → San Diego 6:19 PM.',
+    cost: 'Paid · see Flights', icon: 'plane',
   },
 }
 export const legInfo = (from, to) =>

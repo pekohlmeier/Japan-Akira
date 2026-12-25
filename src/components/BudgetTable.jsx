@@ -63,7 +63,7 @@ export default function BudgetTable() {
                   </label>
                 </td>
                 <td className="px-3 text-right font-mono text-[13px] tabular">
-                  {it.stayId ? money(amt) : <Editable type="number" value={it.amount} display={money(it.amount)} label="amount" onSave={v => upd(it, { amount: v }, `Amount → $${v}`)} />}
+                  {it.stayId ? money(amt, true) : <Editable type="number" value={it.amount} display={money(it.amount, true)} label="amount" onSave={v => upd(it, { amount: v }, `Amount → $${v}`)} />}
                 </td>
                 <td className="px-3">
                   <button onClick={() => upd(it, { split: cycle(['even', ...ids], it.split) })} title="Change split" className="inline-flex min-h-[36px] items-center gap-2 rounded-lg px-1.5 text-[13px] hover:bg-raised">

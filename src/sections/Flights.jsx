@@ -14,7 +14,7 @@ export default function Flights() {
   return (
     <div>
       <Intro actions={<AddButton onClick={() => addItem('flights', { direction: 'both', airline: 'New option', route: 'SAN ⇄ TYO', flights: '', outbound: '', inbound: '', cabin: 'Business', alt: '', pricePP: 0, stops: '', status: 'idea', fav: false, notes: '', link: '' }, 'Added a flight option')}>Add option</AddButton>}>
-        Out {fmtDate(state.trip.departDate)}, home {fmtDate(state.trip.returnDate)}. Prices are per person, round trip, and stay estimates until booked.
+        Out {fmtDate(state.trip.departDate)}, home {fmtDate(state.trip.returnDate)}. Prices are per person, round trip. Only options marked Confirmed are booked; the rest are estimates.
       </Intro>
 
       <div className="mb-5"><FilterChips value={filter} onChange={setFilter} options={[
@@ -46,6 +46,7 @@ export default function Flights() {
                 <dt className="label pt-0.5">Out</dt><dd><Editable value={f.outbound} label="outbound" onSave={v => upd(f, { outbound: v })} /></dd>
                 <dt className="label pt-0.5">Back</dt><dd><Editable value={f.inbound} label="return" onSave={v => upd(f, { inbound: v })} /></dd>
                 <dt className="label pt-0.5">Cabin</dt><dd><Editable value={f.cabin} label="cabin" onSave={v => upd(f, { cabin: v })} />{f.alt ? <span className="text-muted"> · alt <Editable value={f.alt} label="alternative cabin" onSave={v => upd(f, { alt: v })} /></span> : null}</dd>
+                {f.seats != null && <><dt className="label pt-0.5">Seats</dt><dd><Editable value={f.seats} label="seats" onSave={v => upd(f, { seats: v })} /></dd></>}
                 {f.status === 'confirmed' && <><dt className="label pt-0.5">Conf #</dt><dd><Editable value={f.confirmation} placeholder="add" label="confirmation" onSave={v => upd(f, { confirmation: v }, 'Added confirmation')} /></dd></>}
               </dl>
 
@@ -53,8 +54,10 @@ export default function Flights() {
 
               <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4">
                 <div className="font-mono">
-                  <div className="text-[20px]"><Editable type="number" value={f.pricePP} display={f.pricePP ? money(f.pricePP) : 'Points'} label="price per person" onSave={v => upd(f, { pricePP: v }, `Price → $${v}`)} /><span className="text-[11px] text-muted"> /person</span></div>
-                  <div className="text-[11px] text-muted">{f.pricePP ? `${money(f.pricePP * 2)} for two` : 'plus taxes and fees'}</div>
+                  <div className="text-[20px]"><Editable type="number" value={f.pricePP} display={f.pricePP ? money(f.pricePP, true) : 'Points'} label="price per person" onSave={v => upd(f, { pricePP: v }, `Price → $${v}`)} /><span className="text-[11px] text-muted"> /person</span></div>
+                  <div className="text-[11px] text-muted">{f.priceNote
+                    ? <Editable value={f.priceNote} label="price note" onSave={v => upd(f, { priceNote: v })} />
+                    : f.pricePP ? `${money(f.pricePP * 2)} for two` : 'plus taxes and fees'}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <ExtLink href={f.link}>Check</ExtLink>
@@ -67,12 +70,12 @@ export default function Flights() {
 
         <Panel title="Strategy" icon={Lightbulb} className="h-fit lg:sticky lg:top-6">
           <ul className="space-y-4 text-[13px] text-muted">
-            <li><span className="text-ink">Nonstop beats everything.</span> JAL's SAN–Narita flight skips LAX. Narita is 60–90 min from the city, so plan a car or the Skyliner.</li>
-            <li><span className="text-ink">Haneda is the comfort play.</span> 30 min to central Tokyo, but every Haneda option from San Diego connects via LAX or SFO.</li>
+            <li><span className="text-ink">Paul is booked.</span> United via SFO into Haneda, Basic Economy, $1,170.43 paid. Seat 35G on both long-haul flights.</li>
+            <li><span className="text-ink">Loup next.</span> Book the same four flights. To sit together, pick or pay for the seat next to 35G on UA875 and UA876.</li>
+            <li><span className="text-ink">Short hop, short connection.</span> 1h 05m at SFO on the way out. Both flights are on one ticket, so United rebooks you if the first one runs late.</li>
+            <li><span className="text-ink">Customs at SFO coming home.</span> Clear immigration, collect and re-check bags, then security again. The 5h 20m layover covers it.</li>
             <li><span className="text-ink">Date line.</span> Leave {fmtDate(state.trip.departDate)}, land {fmtDate(schedule.arrival)}. Coming home you land the same calendar day.</li>
-            <li><span className="text-ink">Economy keeps it at $6k.</span> Flights are the biggest lever. If you upgrade, do it with miles, so lie-flat on the way out doesn't come out of the trip budget.</li>
-            <li><span className="text-ink">Fare watch.</span> Set Google Flights alerts now. Capital One miles transfer to Aeroplan (ANA, United) and British Airways Avios (JAL). Late-Feb award seats are scarce.</li>
-            <li><span className="text-ink">Seats.</span> Choose together at booking. JAL's 787 economy is 2-4-2, so grab a window pair.</li>
+            <li><span className="text-ink">Haneda, not Narita.</span> About 45 min to Shibuya, so no long airport train on either end.</li>
           </ul>
         </Panel>
       </div>

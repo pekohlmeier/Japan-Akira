@@ -42,7 +42,7 @@ export default function Reservations() {
 
       <section className="glass flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
         <span className="label">How to read status</span>
-        <p className="min-w-0 flex-1 text-[13px] text-ink/85">Outlines are plans. Amber needs action. Only <b>Confirmed</b> is a filled pill, and it always carries a confirmation number.</p>
+        <p className="min-w-0 flex-1 text-[13px] text-ink/85">Outlines are plans. Amber needs action. Only <b>Confirmed</b> is a filled pill, and it shows the confirmation number once one is added.</p>
         <StatusPill status="confirmed" confNo="AB12CD" />
       </section>
 

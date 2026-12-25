@@ -8,11 +8,11 @@ const TIPS = [
   { icon: CreditCard, title: 'Skip the JR Pass', body: 'The 7-day nationwide pass (¥50,000) costs more than your two long Shinkansen rides (about ¥29,000 reserved). Buy point-to-point on smartEX; Suica in Apple Wallet covers the rest.' },
   { icon: TrainFront, title: 'Reserved seats are plenty', body: 'Standard reserved cars are clean, quiet and on time. Book seats D+E together so you sit side by side. Green Car is about ¥5,000 more per ride if you want to splurge on one leg.' },
   { icon: Luggage, title: 'Forward your luggage', body: 'Hotels send bags ahead by takkyubin for about ¥2,500 each, arriving next day. Ride the bullet train with a daypack.' },
-  { icon: Car, title: 'Taxis', body: 'Use the GO app in Tokyo, Kyoto and Osaka. From Narita the N’EX or Skyliner beats a ¥30,000 taxi; save cabs for late nights.' },
+  { icon: Car, title: 'Taxis', body: 'Use the GO app in Tokyo, Kyoto and Osaka. Haneda is close enough that a taxi to Shibuya is a fair fallback on arrival day; otherwise save cabs for late nights.' },
   { icon: Smartphone, title: 'Navigation', body: 'Google Maps transit directions are excellent in Japan, down to platform numbers. Download offline maps for every base.' },
-  { icon: Plane, title: 'Airports', body: "Narita → Tokyo Station is ~60 min by N'EX; Haneda → central Tokyo 20–30 min. Leave for Narita 3.5 h before departure." },
+  { icon: Plane, title: 'Haneda', body: 'You fly United into Haneda, about 45 min from Shibuya by Keikyu + JR or the Limousine Bus. Going home, leave Shibuya by 3:30 PM for the 6:25 PM flight.' },
 ]
-const PLACES = ['Shimokitazawa, Tokyo', 'Jimba Kogen Shita bus stop', 'Chureito Pagoda', 'Demachiyanagi Station', 'Kurama-dera', 'Ashiyagawa Station', 'Arima Onsen', 'Church of the Light Ibaraki', 'Narita Airport Terminal 2']
+const PLACES = ['Shimokitazawa, Tokyo', 'Jimba Kogen Shita bus stop', 'Chureito Pagoda', 'Demachiyanagi Station', 'Kurama-dera', 'Ashiyagawa Station', 'Arima Onsen', 'Church of the Light Ibaraki', 'Haneda Airport']
 
 export default function Transport() {
   const { state, schedule } = useStore()

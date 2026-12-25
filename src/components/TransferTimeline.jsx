@@ -11,10 +11,10 @@ export function buildTransfers(schedule, state) {
   for (const l of schedule.legs) {
     const k = `${l.from}>${l.to}`
     if (l.from === 'sandiego') {
-      out.push({ date: l.date, icon: Plane, title: 'SAN → NRT', sub: `JAL nonstop · Arrive ${fmtShort(schedule.arrival)} (crosses the date line)`, right: '~11–12 h · in fare', map: dir('San Diego International Airport', 'Narita International Airport') })
-      out.push({ date: schedule.arrival, icon: TrainFront, title: 'Narita → Tokyo', sub: 'Narita Express · Reserved seat; luggage racks at the car ends', right: '60–90 min · ~¥3,070', map: dir('Narita Airport Terminal 2', 'Tokyo Station') })
+      out.push({ date: l.date, icon: Plane, title: 'SAN → SFO → HND', sub: `United UA2274 + UA875 · Booked · Lands ${fmtShort(schedule.arrival)}, 2:50 PM (crosses the date line)`, right: '~14 h 20 m · paid', map: dir('San Diego International Airport', 'Haneda Airport') })
+      out.push({ date: schedule.arrival, icon: TrainFront, title: 'Haneda → Shibuya', sub: 'Keikyu to Shinagawa + JR Yamanote, or the Limousine Bus straight to Shibuya', right: '~45 min · ~¥700–1,400', map: dir('Haneda Airport', 'Shibuya Station') })
     } else if (l.to === 'sandiego') {
-      out.push({ date: l.date, icon: Plane, title: 'Tokyo → NRT → SAN', sub: 'Narita Express + JAL · Leave 3 h before departure', right: 'travel day · —', map: dir('Tokyo Station', 'Narita Airport Terminal 2') })
+      out.push({ date: l.date, icon: Plane, title: 'Shibuya → HND → SFO → SAN', sub: 'Keikyu or Limousine Bus, then United UA876 6:25 PM + UA1561 · Leave by 3:30 PM', right: 'home 6:19 PM · paid', map: dir('Shibuya Station', 'Haneda Airport') })
     } else {
       const T = {
         'tokyo>kyoto': ['Tokaido Shinkansen, Nozomi · Right side (seat E) for Fuji', '2 h 15 m · ~¥14,200'],

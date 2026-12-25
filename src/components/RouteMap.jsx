@@ -3,7 +3,7 @@ import { CITIES, fmtShort } from '../lib/schedule'
 // Geographic transit map (west → east). Outbound rail runs westward on the main lane;
 // eastward legs (the return to Tokyo, flights home) run on a parallel lane 22px below.
 const MAIN = 210, RET = 232
-const X = { kobe: 90, osaka: 260, kyoto: 430, kawaguchiko: 760, tokyo: 900, narita: 1020, sandiego: 1105 }
+const X = { kobe: 90, osaka: 260, kyoto: 430, kawaguchiko: 760, tokyo: 900, haneda: 985, sandiego: 1105 }
 const UP = 122, LOW = 352
 const up = s => s.toUpperCase()
 const range = (a, b) => (a.slice(5, 7) === b.slice(5, 7) ? `${up(fmtShort(a))}–${+b.slice(8)}` : `${up(fmtShort(a))} – ${up(fmtShort(b))}`)
@@ -84,9 +84,10 @@ export default function RouteMap({ schedule, state }) {
       {legs}
       {annotations}
 
-      {/* Narita + San Diego */}
-      <Stop x={X.narita} y={MAIN} color="rgb(var(--muted))" />
-      <Label x={X.narita} y={MAIN + 40} name="Narita" sub="NRT" color="rgb(var(--muted))" />
+      {/* Haneda + San Diego (United via SFO) */}
+      <Stop x={X.haneda} y={MAIN} color="rgb(var(--muted))" />
+      <Label x={X.haneda} y={MAIN - 56} name="Haneda" sub="HND" color="rgb(var(--muted))" />
+      <text x={(X.haneda + X.sandiego) / 2 + 4} y={RET + 20} textAnchor="middle" fontSize="10" letterSpacing="1.5" fill="rgb(var(--muted))" fontFamily='"JetBrains Mono", monospace'>UA · VIA SFO</text>
       <Stop x={X.sandiego} y={MAIN} color="rgb(var(--muted))" />
       <Label x={1132} y={MAIN - 58} anchor="end" name="San Diego" sub={`${up(fmtShort(state.trip.departDate))} · ${up(fmtShort(state.trip.returnDate))}`} color="rgb(var(--muted))" />
 

@@ -127,7 +127,7 @@ export default function DayCard({ day, plan, onSave, leg, reservations, birthday
       </div>
 
       <header className="relative mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line pb-5">
-        <span className="font-display font-wide text-[72px] font-extralight leading-[0.9] tabular">{+day.date.slice(8)}</span>
+        <span className="neon-soft font-display font-wide text-[72px] font-extralight leading-[0.9] tabular">{+day.date.slice(8)}</span>
         <div className="min-w-0">
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{longDate.replace(',', ' ·')}</div>
           <div className="mt-2">
@@ -136,7 +136,7 @@ export default function DayCard({ day, plan, onSave, leg, reservations, birthday
               : <CityBadge city={day.city} />}
           </div>
         </div>
-        {day.isBirthday && <span className="font-display font-wide text-[34px] font-normal text-verm">40</span>}
+        {day.isBirthday && <span className="neon flicker font-display font-wide text-[34px] font-normal text-verm">40</span>}
       </header>
 
       {leg && (

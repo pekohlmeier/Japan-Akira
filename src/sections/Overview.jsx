@@ -1,18 +1,23 @@
 import { useState } from 'react'
 import { Cake, Plane, Star, AlertTriangle, Route as RouteIcon, ExternalLink } from 'lucide-react'
-import { useStore, lineAmount } from '../lib/store'
+import { useStore } from '../lib/store'
 import { CITIES, diffDays, fmtDate, fmtShort, todayJST, todayLocal } from '../lib/schedule'
 import { Avatar, Countdown, Empty, Panel, PhotoSlot, StatTile, StatusPill, STATUSES, isUrgent, timeAgo, useMoney, useNow } from '../components/ui'
 import { TYPES } from '../components/DayCard'
+import { NeonSign, Skyline } from '../components/Atmosphere'
+import { splitTitle, TITLE_KANJI } from '../components/shell'
 import { useNav } from '../App'
 
 const MARATHON = '2027-03-07'
 
+const leadFlight = state => state.flights.find(x => x.status === 'confirmed') || state.flights.find(x => x.fav) || state.flights[0]
+const depTime = f => f?.outbound?.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i)
+
 // Departure = the lead flight's local time (San Diego is UTC−8 in February), falling back to midnight.
 export function departureTarget(state) {
-  const f = state.flights.find(x => x.status === 'confirmed') || state.flights.find(x => x.fav) || state.flights[0]
+  const f = leadFlight(state)
   const [y, m, d] = state.trip.departDate.split('-').map(Number)
-  const t = f?.outbound?.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i)
+  const t = depTime(f)
   let h = 0, min = 0
   if (t) { h = (+t[1] % 12) + (t[3].toUpperCase() === 'PM' ? 12 : 0); min = +t[2] }
   return Date.UTC(y, m - 1, d, h + 8, min)
@@ -26,9 +31,8 @@ function useOverviewData() {
   const today = todayLocal()
   const res = state.reservations.filter(r => r.status !== 'cancelled')
   const count = k => res.filter(r => r.status === k).length
-  const shared = state.budget
-    .filter(i => i.split === 'even' && i.category !== 'Settlement' && !(i.stayId && !schedule.stays.some(s => s.id === i.stayId)))
-    .reduce((n, i) => n + lineAmount(i, schedule), 0) / 2
+  // Average trip cost per traveler, leaving out personal shopping (flights are now per-person lines).
+  const shared = (budget.total - (budget.byCat.Shopping || 0)) / 2
   const deadlines = state.reservations.filter(r => !['confirmed', 'cancelled'].includes(r.status)).flatMap(r => [
     r.opens && r.opens > today && { date: r.opens, title: `${r.title} · booking opens`, r, sub: r.owner && r.owner !== 'both' ? `${state.travelers.find(t => t.id === r.owner)?.name} owns` : 'Both' },
     r.deadline && { date: r.deadline, title: r.title, r, urgent: isUrgent(r.deadline, r.status) },
@@ -62,25 +66,38 @@ function Hero() {
   const { state, schedule } = useStore()
   const { trip } = state
   const bday = birthdayTarget(trip.birthday)
+  const f = leadFlight(state)
+  const booked = f?.status === 'confirmed'
+  const t = depTime(f)
+  const name = splitTitle(trip.title)
   return (
-    <section className="relative overflow-hidden rounded-hero border border-line bg-hero px-9 pb-9 pt-7">
+    <section className="relative isolate overflow-hidden rounded-hero border border-line bg-hero px-9 pb-9 pt-7">
+      <span aria-hidden className="beam beam-a" />
+      <span aria-hidden className="beam beam-b" />
+      <Skyline className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] w-full" />
       <span aria-hidden className="pointer-events-none absolute -right-4 -top-8 select-none font-jp text-[260px] font-bold leading-none text-kanji">東京</span>
+      <NeonSign className="absolute right-10 top-24 hidden text-[26px] lg:block">四十歳</NeonSign>
       <div className="relative flex justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-        <span>N 35.68° · E 139.76°</span>
-        <span className="hidden text-right lg:inline">Photo slot · Shinjuku at night, rain on glass</span>
+        <span>N 35.68° · E 139.76° · Rain 80%</span>
+        {f && <span className="hidden text-right lg:inline">{f.airline} · {f.route} · <span className={booked ? 'text-verm neon-soft' : ''}>{booked ? 'Booked' : 'Not booked'}</span></span>}
       </div>
-      <div className="relative mt-12 font-mono text-[11px] uppercase tracking-[0.18em] text-cyan">
+      <div className="relative mt-12 font-mono text-[11px] uppercase tracking-[0.18em] text-cyan neon-soft">
         {fmtDate(trip.departDate, { month: 'short', day: '2-digit' })} — {fmtDate(trip.returnDate, { month: 'short', day: '2-digit' })} · {trip.returnDate.slice(0, 4)} · {schedule.totalNights} nights in Japan
       </div>
-      <h2 className="relative mt-3 font-display font-wide text-[72px] font-extralight uppercase leading-[0.95] tracking-[0.08em] xl:text-display-xl">
-        Japan <span className="font-medium text-verm">40</span>
+      <h2 className="relative mt-3 font-display font-wide text-[36px] font-extralight uppercase leading-[0.95] tracking-[0.04em] md:text-[40px] lg:text-[48px] xl:text-[72px]">
+        {name.words.filter((_, i) => i !== name.hot).join(' ')}<br />
+        <span className="neon flicker font-medium text-cyan">{name.words[name.hot]}</span>
+        <span className="ml-4 align-middle font-jp text-[18px] font-bold normal-case tracking-[0.2em] text-verm neon-soft xl:text-[26px]">{TITLE_KANJI}</span>
       </h2>
+      {name.sub && <div className="relative mt-3 font-display font-wide text-[15px] font-light uppercase tracking-[0.32em] text-verm neon-soft xl:text-[19px]">{name.sub}</div>}
       <p className="relative mt-4 text-lead text-ink/85">{trip.tagline}</p>
       <div className="relative mt-8 grid max-w-[760px] gap-4 md:grid-cols-2">
         <Countdown target={bday} label="To the birthday · midnight Tokyo" tone="verm" icon={Cake} done="Happy 40th 🎂"
           sub={`${fmtDate(trip.birthday)}, 00:00 JST · ${sdTime(bday)} in San Diego`} />
-        <Countdown target={departureTarget(state)} label="To departure · SAN → NRT" tone="cyan" icon={Plane} done="You're on your way"
-          sub={`${fmtDate(trip.departDate)} · counts to the lead flight's departure time`} />
+        <Countdown target={departureTarget(state)} label={`To departure · ${f?.route || 'SAN → TYO'}`} tone="cyan" icon={Plane} done="You're on your way"
+          sub={booked && t
+            ? `${fmtDate(trip.departDate)} · ${f.flights.split(/[\s+·/]+/)[0]} at ${t[0]} PT · booked`
+            : `${fmtDate(trip.departDate)} · counts to the lead flight's departure time`} />
       </div>
     </section>
   )
@@ -95,15 +112,16 @@ function MobileHero() {
   const parts = ms => ms > 0 ? { d: Math.floor(ms / 864e5), h: Math.floor(ms % 864e5 / 36e5), m: Math.floor(ms % 36e5 / 6e4), s: Math.floor(ms % 6e4 / 1e3) } : null
   const bp = parts(b), dp = parts(d)
   return (
-    <section className="relative overflow-hidden rounded-hero border border-line bg-hero p-5">
+    <section className="relative isolate overflow-hidden rounded-hero border border-line bg-hero p-5 pb-16">
+      <Skyline className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] w-full" />
       <span aria-hidden className="pointer-events-none absolute -right-3 -top-5 select-none font-jp text-[120px] font-bold leading-none text-kanji">東京</span>
       <div className="relative font-mono text-[11px] uppercase tracking-[0.16em] text-cyan">
         {fmtDate(trip.departDate, { month: 'short', day: '2-digit' })} — {fmtDate(trip.returnDate, { month: 'short', day: '2-digit' })} · {trip.returnDate.slice(0, 4)}
       </div>
       <div className="relative mt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-verm">To the birthday · midnight Tokyo</div>
       {bp ? <>
-        <div className="relative mt-1 flex items-baseline gap-3"><span className="font-display font-wide text-[72px] font-extralight leading-none tabular">{bp.d}</span><span className="text-muted">days</span></div>
-        <div className="relative mt-2 font-mono text-[22px] text-verm tabular">{pad(bp.h)}:{pad(bp.m)}:{pad(bp.s)}</div>
+        <div className="relative mt-1 flex items-baseline gap-3"><span className="neon-soft font-display font-wide text-[72px] font-extralight leading-none tabular">{bp.d}</span><span className="text-muted">days</span></div>
+        <div className="neon relative mt-2 font-mono text-[22px] text-verm tabular">{pad(bp.h)}:{pad(bp.m)}:{pad(bp.s)}</div>
       </> : <div className="relative mt-2 font-display text-display-sm">Happy 40th 🎂</div>}
       {dp && <div className="relative mt-4 text-[13px] text-ink/80">Departure in {dp.d} days · {pad(dp.h)}:{pad(dp.m)}:{pad(dp.s)}</div>}
     </section>
@@ -184,7 +202,7 @@ function DesktopStats() {
     <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
       <StatTile label="Trip length" value={`${schedule.days.length} days`} sub={`${schedule.totalNights} nights in Japan · ${travelDays} travel days`} />
       <StatTile label="Destinations" value={`${schedule.destinations.length} cities`} sub={`${schedule.stays.length} stays · Fuji ryokan ${state.trip.fujiRyokan ? 'included' : 'optional'}`} />
-      <StatTile label="Est. per traveler" value={money(shared)} sub={`Shared costs · estimate, ${paidAny ? 'some paid' : 'nothing paid'}`} />
+      <StatTile label="Est. per traveler" value={money(shared)} sub={`Before shopping · estimate, ${paidAny ? 'some paid' : 'nothing paid'}`} />
       <StatTile label="Reservations" value={`${count('confirmed')} / ${res.length}`} sub={`confirmed · ${count('to-book')} to book now`}>
         <ResBar count={count} total={res.length} />
       </StatTile>
@@ -247,7 +265,7 @@ function Panels() {
   const links = allLinks ? state.links : state.links.slice(0, 3)
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
       <Panel title="Upcoming deadlines" action={() => go('reservations')} actionLabel="All reservations">
         {deadlines.length === 0 ? <Empty>Nothing due. Nice.</Empty> : (
           <ul className="divide-y divide-line border-t border-line">
@@ -307,7 +325,7 @@ function Panels() {
                 <StatusPill status={f.status} confNo={f.confirmation} />
               </div>
               <div className="mt-1.5 pl-6 font-mono text-[11px] text-muted">{[f.flights || '[FLT#]', f.outbound?.split('→')[0].trim(), f.cabin].filter(Boolean).join(' · ')}</div>
-              <div className="mt-1.5 pl-6 font-mono text-[12px]">{f.pricePP ? `${money(f.pricePP)} pp · ${money(f.pricePP * 2)} for two` : 'Points + fees'}</div>
+              <div className="mt-1.5 pl-6 font-mono text-[12px]">{!f.pricePP ? 'Points + fees' : f.priceNote ? `${money(f.pricePP, true)} · ${f.priceNote}` : `${money(f.pricePP)} pp · ${money(f.pricePP * 2)} for two`}</div>
             </li>
           ))}
         </ul>
