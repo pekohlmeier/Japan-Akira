@@ -13,8 +13,8 @@ const T1 = ['2027-02-21', '2027-02-25'], KY = ['2027-02-25', '2027-02-27'], OS =
 export const NEW_STAYS = [
   // Tokyo · first stay (4 nights)
   { id: 'h19', stayId: 'tokyo1', kind: 'airbnb', name: 'Shimokitazawa 2-bedroom flat', area: 'Shimokitazawa, 2 min to the station', type: 'Entire apartment',
-    beds: '2 bedrooms · separate rooms, 6 beds, 1.5 baths', rate: 189, rating: '4.88 (189)', tier: 'value', status: 'shortlist', fav: true,
-    why: 'Right in the neighborhood you would pick anyway: records, vintage and live houses on the doorstep, one stop to Shibuya. A bedroom each. $754 for all 4 nights.', link: bnb('42075095', ...T1) },
+    beds: '2 bedrooms · separate rooms, 6 beds, 1.5 baths', rate: 189, rating: '4.88 (189)', tier: 'value', status: 'confirmed', fav: true,
+    why: 'Booked: Feb 21–25. Lockbox self check-in from 4 PM (message Daisuke for the code), checkout 11 AM. Wi-Fi details arrive 48 hours before. Records, vintage and live houses on the doorstep, one stop to Shibuya, a bedroom each. Free cancellation before Jan 22.', link: bnb('42075095', ...T1) },
   { id: 'h20', stayId: 'tokyo1', kind: 'airbnb', name: 'Shinjuku 2-bedroom, 2-bath apartment', area: 'Shinjuku, 5 min to the station', type: 'Entire apartment',
     beds: '2 bedrooms · separate rooms, 2 double beds, 2 baths', rate: 136, rating: '4.92 (169)', tier: 'value', status: 'shortlist', fav: false,
     why: 'The most privacy for the money: a bedroom and a bathroom each. $543 for 4 nights.', link: bnb('795441169242552390', ...T1) },
@@ -53,6 +53,9 @@ export const NEW_STAYS = [
   { id: 'h31', stayId: 'osaka', kind: 'hotel', name: 'The Bridge Hotel Shinsaibashi', area: 'Shinsaibashi', type: 'Hotel',
     beds: 'Twin rooms (book a twin)', rate: 109, rating: '4.6 (2.1K)', tier: 'value', status: 'idea', fav: false,
     why: 'Guests rave about the free evening ramen, ice cream and massage chairs. From $109 a night.', link: gh('The Bridge Hotel Shinsaibashi', ...OS) },
+  { id: 'h34', stayId: 'osaka', kind: 'airbnb', name: 'BIO_003 kitten-art townhouse', area: 'Kita-ku, 1 min to Nakatsu Station', type: 'Renovated wooden townhouse',
+    beds: '1 bedroom · two small double beds, 1 bath', rate: 129, rating: '4.95 (427)', tier: 'value', status: 'idea', fav: false,
+    why: 'Loup’s pick. An old wooden row house restored with murals by Osaka artist TENGYU Miyako, one stop from Umeda on the Midosuji Line. Superhost and an Airbnb guest favorite. You would share one bedroom (two beds); the walls are thin and the stairs steep. Check-in 4–10 PM. $258 for both nights.', link: bnb('27938646', ...OS) },
   // Tokyo · finale (1 night)
   { id: 'h32', stayId: 'tokyo2', kind: 'hotel', name: 'Shibuya Stream Hotel', area: 'Shibuya, above the station', type: 'Design hotel',
     beds: 'Twin rooms (book a twin)', rate: 173, rating: '4.5 (1.8K)', tier: 'premium', status: 'shortlist', fav: true,
@@ -60,11 +63,14 @@ export const NEW_STAYS = [
   { id: 'h33', stayId: 'tokyo2', kind: 'airbnb', name: 'Apartment 3 min from Shibuya Station', area: 'Shibuya', type: 'Entire apartment',
     beds: 'Beds: check the layout', rate: 235, rating: '4.76 (500)', tier: 'premium', status: 'idea', fav: false,
     why: 'Only worth it if you want a kitchen and space for the last night; a hotel is simpler with bags. $235 for the night.', link: bnb('1395661311235287190', ...T2) },
+  { id: 'h35', stayId: 'tokyo2', kind: 'hotel', name: 'Mitsui Garden Hotel Toyosu Premier', area: 'Toyosu, on Tokyo Bay', type: 'Hotel with a rooftop open-air bath',
+    beds: 'Twin rooms (book a twin)', rate: 124, rating: '4.3 (1.3K)', tier: 'premium', status: 'idea', fav: false,
+    why: 'Loup’s pick. A big public bath with an open-air tub on the 36th floor, looking over Tokyo Bay (3 PM–1 AM and 6–9 AM); rooms start on the 33rd floor. A last soak before the flight home, and Haneda is about 30 min by taxi. From $124 for the night on Google.', link: gh('Mitsui Garden Hotel Toyosu Premier', ...T2) },
 ]
 
 export const SEED = {
   seedVersion: SEED_VERSION,
-  migrations: ['budget6k', 'trip11', 'united', 'stays25', 'kyotoBooked', 'rename'],
+  migrations: ['budget6k', 'trip11', 'united', 'stays25', 'kyotoBooked', 'rename', 'tokyoBooked'],
 
   settings: { me: 't1', currency: 'USD', fx: 150, targetPP: 6000 },
 
@@ -110,9 +116,9 @@ export const SEED = {
     ] },
     1: { theme: 'Arrive & wander', activities: [
       a('2:50 PM', 'Land at Haneda · immigration with Visit Japan Web QR', 'move', 'Turn on the eSIM and top up Suica while you wait for bags.'),
-      a('4:15 PM', 'Keikyu or Limousine Bus to Shibuya · check in', 'move', 'About 45 min. A taxi is an easy fallback with bags and jet lag.'),
+      a('4:15 PM', 'Keikyu or Limousine Bus to Shibuya, then one stop to Shimokitazawa · check in', 'move', 'About an hour door to door. Lockbox self check-in from 4 PM; get the code from Daisuke beforehand. A taxi is an easy fallback with bags and jet lag.'),
       a('6:00 PM', 'Shibuya Scramble & Miyashita Park at dusk', 'see', 'Stay up until about 10 PM to reset your body clock.'),
-      a('8:00 PM', 'First-night ramen or yakitori counter near the hotel', 'eat', 'Keep it close and easy. Oolong tea is standard at any counter.'),
+      a('8:00 PM', 'First-night ramen or yakitori counter around Shimokitazawa', 'eat', 'Keep it close and easy. Oolong tea is standard at any counter.'),
     ] },
     2: { theme: 'Mount Fuji', activities: [
       a('7:30 AM', 'Fuji Excursion train from Shinjuku', 'move', 'Jet lag makes the early start easy. Reserved seats only; sit on the right side.'),
@@ -434,8 +440,8 @@ export const SEED = {
   reservations: [
     { id: 'r1', title: 'Paul’s flights · United via SFO', category: 'Flights', status: 'confirmed', day: 0, opens: '', deadline: '', owner: 't1', confirmation: '', link: 'https://www.united.com/en/us/manageres/mytrips', note: 'UA2274 + UA875 out Sat Feb 20, UA876 + UA1561 home Tue Mar 2. Basic Economy, seat 35G on both long-haul flights.' },
     { id: 'r18', title: 'Loup’s flights · match Paul’s United flights', category: 'Flights', status: 'to-book', day: 0, opens: '', deadline: '2026-12-31', owner: 't2', confirmation: '', link: 'https://www.united.com', note: 'UA2274 + UA875 out, UA876 + UA1561 home. To sit together, pick or buy the seat next to Paul’s 35G on both long-haul flights.' },
-    { id: 'r2', title: 'Tokyo hotel · first stay', category: 'Lodging', status: 'to-book', day: 1, opens: '', deadline: '2026-12-31', owner: 't2', confirmation: '', link: '', note: 'Must have twin beds or separate rooms.' },
-    { id: 'r3', title: 'Fuji ryokan night (decide, then book)', category: 'Lodging', status: 'idea', day: 4, opens: '', deadline: '2026-12-15', owner: 't1', confirmation: '', link: '', note: 'Top Fuji-view rooms book out months ahead. With the new dates the ryokan night would be Feb 24, the birthday night.' },
+    { id: 'r2', title: 'Tokyo stay · Shimokitazawa flat', category: 'Lodging', status: 'confirmed', day: 1, opens: '', deadline: '', owner: 't1', confirmation: '', link: 'https://www.airbnb.com/trips', note: 'Airbnb, Feb 21–25. Lockbox self check-in from 4 PM; message Daisuke for the code. Checkout 11 AM. Free cancellation before Jan 22.' },
+    { id: 'r3', title: 'Fuji ryokan night (decide, then book)', category: 'Lodging', status: 'idea', day: 4, opens: '', deadline: '2026-12-15', owner: 't1', confirmation: '', link: '', note: 'Top Fuji-view rooms book out months ahead. The ryokan night would be Feb 24, the birthday, and the Shimokitazawa flat is already booked that night.' },
     { id: 'r4', title: 'Kyoto stay · K’s Villa Matsumi', category: 'Lodging', status: 'confirmed', day: 5, opens: '', deadline: '', owner: 't1', confirmation: '', link: 'https://www.airbnb.com/trips', note: 'Airbnb, Feb 25–27. Check in at the K’s House Kyoto office before 10 PM. Free cancellation before Jan 26.' },
     { id: 'r5', title: 'Osaka stay', category: 'Lodging', status: 'to-book', day: 7, opens: '', deadline: '2027-01-05', owner: 't2', confirmation: '', link: '', note: '' },
     { id: 'r6', title: 'Tokyo hotel · finale', category: 'Lodging', status: 'to-book', day: 9, opens: '', deadline: '2027-01-10', owner: 't2', confirmation: '', link: '', note: 'One night before the flight home. Somewhere easy for the Haneda train or bus.' },
@@ -455,7 +461,7 @@ export const SEED = {
   budget: [
     { id: 'b1', category: 'Flights', label: 'Paul: United round trip via SFO (Basic Economy)', amount: 1170.43, split: 't1', paidBy: 't1', status: 'paid' },
     { id: 'b18', category: 'Flights', label: 'Loup: same United flights (est.)', amount: 1170, split: 't2', paidBy: null, status: 'estimate' },
-    { id: 'b2', category: 'Lodging', label: 'Tokyo · first stay', stayId: 'tokyo1', rate: 189, split: 'even', paidBy: null, status: 'estimate' },
+    { id: 'b2', category: 'Lodging', label: 'Tokyo · Shimokitazawa flat (Airbnb)', stayId: 'tokyo1', rate: 189, split: 'even', paidBy: 't1', status: 'booked' },
     { id: 'b3', category: 'Lodging', label: 'Fuji-view ryokan (incl. dinner)', stayId: 'fuji', rate: 450, split: 'even', paidBy: null, status: 'estimate' },
     { id: 'b4', category: 'Lodging', label: 'Kyoto · K’s Villa Matsumi (Airbnb)', stayId: 'kyoto', rate: 181.54, split: 'even', paidBy: 't1', status: 'paid' },
     { id: 'b5', category: 'Lodging', label: 'Osaka', stayId: 'osaka', rate: 134, split: 'even', paidBy: null, status: 'estimate' },
@@ -476,11 +482,11 @@ export const SEED = {
   decisions: [
     { id: 'd1', question: 'Swap the last first-stay Tokyo night for a Fuji-view ryokan?', link: 'fujiRyokan',
       options: [{ id: 'yes', label: 'Yes, ryokan at Kawaguchiko' }, { id: 'no', label: 'No, day trip from Tokyo' }],
-      votes: {}, decided: null, note: 'Turning it on recalculates every stay, check-in and transfer. With the United dates the ryokan night lands on Feb 24, the birthday.' },
+      votes: {}, decided: null, note: 'Turning it on recalculates every stay, check-in and transfer. The ryokan night lands on Feb 24, the birthday, and the Shimokitazawa flat is already booked that night, so you would pay for both.' },
     { id: 'd2', question: 'Flight cabin', options: [{ id: 'y', label: 'Economy (fits $6k)' }, { id: 'pe', label: 'Premium economy' }, { id: 'j', label: 'Business' }, { id: 'pts', label: 'Business on points' }],
       votes: {}, decided: 'y', note: 'Paul booked United Basic Economy.' },
     { id: 'd3', question: 'First Tokyo base', options: [{ id: 'trunk', label: 'Shibuya (Tokyu Stay)' }, { id: 'shimo', label: 'Shimokitazawa area' }, { id: 'east', label: 'East side (Kuramae / Kiyosumi)' }, { id: 'lux', label: 'Otemachi luxe (Hoshinoya)' }],
-      votes: {}, decided: null, note: '' },
+      votes: {}, decided: 'shimo', note: 'Booked the Shimokitazawa 2-bedroom flat, Feb 21–25.' },
     { id: 'd4', question: 'Birthday dinner style', options: [{ id: 'sushi', label: 'Sushi omakase' }, { id: 'kaiseki', label: 'Kaiseki' }, { id: 'teppan', label: 'Teppanyaki' }, { id: 'surprise', label: 'Loup\'s surprise' }],
       votes: {}, decided: null, note: '' },
     { id: 'd5', question: 'Kyoto stay style', options: [{ id: 'machiya', label: 'Private machiya' }, { id: 'ace', label: 'Design hotel' }, { id: 'lux', label: 'Luxury + onsen' }],
@@ -527,6 +533,8 @@ export const SEED = {
   ],
 
   changelog: [
+    { id: 'c-loup-picks', at: Date.UTC(2026, 11, 26, 20, 5), who: 't1', text: 'Added Loup’s picks as ideas: BIO_003 townhouse in Osaka, Mitsui Garden Hotel Toyosu Premier for the last night' },
+    { id: 'c-tokyo', at: Date.UTC(2026, 11, 26, 20), who: 't1', text: 'Booked Tokyo: Shimokitazawa 2-bedroom flat on Airbnb, Feb 21–25' },
     { id: 'c-kyoto', at: Date.UTC(2026, 11, 25, 20), who: 't1', text: 'Booked Kyoto: K’s Villa Matsumi on Airbnb, Feb 25–27, $363.08 paid' },
     { id: 'c-united', at: Date.UTC(2026, 11, 20, 20), who: 't1', text: 'Booked United flights: UA2274 + UA875 out Feb 20, UA876 + UA1561 home Mar 2' },
     { id: 'c0', at: Date.UTC(2026, 11, 2, 18), who: 't1', text: 'Created the JAPAN 40 plan from the brief' },

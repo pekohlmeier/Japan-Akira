@@ -20,7 +20,7 @@ export function migrate(s) {
     decisions: (s.decisions || []).map(d => ({ ...d, options: (d.options || []).map(o => ({ ...o, label: swap(o.label, "Friend's surprise", "Loup's surprise") })) })),
   }
   const done = new Set(s.migrations || [])
-  for (const [name, step] of [['budget6k', budget6k], ['trip11', trip11], ['united', united], ['stays25', stays25], ['kyotoBooked', kyotoBooked], ['rename', rename]]) {
+  for (const [name, step] of [['budget6k', budget6k], ['trip11', trip11], ['united', united], ['stays25', stays25], ['kyotoBooked', kyotoBooked], ['rename', rename], ['tokyoBooked', tokyoBooked]]) {
     if (done.has(name)) continue
     s = { ...step(s), migrations: [...done, name] }
     done.add(name)
@@ -280,4 +280,43 @@ function kyotoBooked(s) {
 // New name for the app (Dec 25): only replaces the old default title.
 function rename(s) {
   return { ...s, trip: { ...s.trip, title: swap(s.trip.title, 'JAPAN 40', SEED.trip.title) } }
+}
+
+// Dec 26: Paul booked the Shimokitazawa Airbnb (Feb 21–25), a fact for every plan, and Loup's two
+// picks join the ideas list. Text a person changed is kept: notes and labels move only from the
+// old default, the Tokyo budget keeps whatever nightly rate is there, and an open decision is
+// settled only if nobody had decided it yet.
+const OLD_R3 = 'Top Fuji-view rooms book out months ahead. With the new dates the ryokan night would be Feb 24, the birthday night.'
+const OLD_D1 = 'Turning it on recalculates every stay, check-in and transfer. With the United dates the ryokan night lands on Feb 24, the birthday.'
+const OLD_DAY1 = {
+  'Keikyu or Limousine Bus to Shibuya · check in': [1, 'About 45 min. A taxi is an easy fallback with bags and jet lag.'],
+  'First-night ramen or yakitori counter near the hotel': [3, null],
+}
+function tokyoBooked(s) {
+  const patch = (list, col, id, keys) => list.map(x => (x.id === id ? { ...x, ...pick(seedOf(col, id), keys) } : x))
+  let accommodations = patch(s.accommodations, 'accommodations', 'h19', ['status', 'fav', 'why'])
+  for (const id of ['h19', 'h34', 'h35']) {
+    if (accommodations.some(h => h.id === id)) continue
+    const add = clone(seedOf('accommodations', id))
+    const at = accommodations.findLastIndex(h => h.stayId === add.stayId) // keep each city's options together
+    accommodations = at < 0 ? [...accommodations, add] : [...accommodations.slice(0, at + 1), add, ...accommodations.slice(at + 1)]
+  }
+  const reservations = patch(s.reservations, 'reservations', 'r2', ['title', 'status', 'deadline', 'owner', 'link', 'note'])
+    .map(r => (r.id === 'r3' ? { ...r, note: swap(r.note, OLD_R3, seedOf('reservations', 'r3').note) } : r))
+  const budget = s.budget.map(b => (b.id === 'b2' ? { ...b, label: swap(b.label, 'Tokyo · first stay', seedOf('budget', 'b2').label), status: b.status === 'paid' ? 'paid' : 'booked', paidBy: b.paidBy || 't1' } : b))
+  const decisions = s.decisions.map(d => {
+    if (d.id === 'd3' && !d.decided) return { ...d, decided: 'shimo', note: d.note || seedOf('decisions', 'd3').note }
+    if (d.id === 'd1') return { ...d, note: swap(d.note, OLD_D1, seedOf('decisions', 'd1').note) }
+    return d
+  })
+  const d1 = s.trip.departDate === SEED.trip.departDate ? s.days?.[1] : null // day 1 is arrival only on the booked dates
+  const days = d1 ? { ...s.days, 1: { ...d1, activities: d1.activities.map(a => {
+    const old = OLD_DAY1[a.title]
+    if (!old) return a
+    const fresh = SEED.days[1].activities[old[0]]
+    return { ...a, title: fresh.title, note: old[1] == null ? a.note : swap(a.note, old[1], fresh.note) }
+  }) } } : s.days
+  let changelog = s.changelog || []
+  for (const id of ['c-tokyo', 'c-loup-picks']) if (!changelog.some(c => c.id === id)) changelog = [clone(SEED.changelog.find(c => c.id === id)), ...changelog]
+  return { ...s, accommodations, reservations, budget, decisions, days, changelog }
 }

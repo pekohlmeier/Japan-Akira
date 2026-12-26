@@ -20,7 +20,7 @@ export default function Stays() {
 
   return (
     <div>
-      <Intro>Two proper beds or separate rooms, always. Dates follow the itinerary. Prices were checked Dec 25 for your exact dates: Airbnb prices are the trip totals Airbnb showed, and hotel prices are Google's lowest nightly rate, so a twin room can cost a little more. Nothing here is booked; mark an option Confirmed once it is.</Intro>
+      <Intro>Two proper beds or separate rooms, always. Dates follow the itinerary. Prices were checked Dec 25 for your exact dates: Airbnb prices are the trip totals Airbnb showed, and hotel prices are Google's lowest nightly rate, so a twin room can cost a little more. Only options marked Confirmed are booked.</Intro>
 
       <div className="mb-6"><FilterChips value={kind} onChange={setKind} options={[
         { value: 'all', label: 'All' }, { value: 'airbnb', label: 'Airbnb & rentals' }, { value: 'hotel', label: 'Hotels' },
