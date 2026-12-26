@@ -13,9 +13,7 @@
   --lift: 0 1px 2px rgb(70 36 10 / .08), 0 14px 34px rgb(120 60 10 / .12);
   --kanji: rgb(110 50 10 / .09);
   --corner: rgb(0 92 104 / .55);
-  --hero: radial-gradient(70% 120% at 82% -10%, rgb(255 150 50 / .45), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgb(166 14 82 / .10), transparent 70%), linear-gradient(180deg, #E4B07C, #ECCFAA 85%);
   --photo: linear-gradient(160deg, #E2B47F, #C98F57 55%, #9C5F33);
-  --sky-far: 196 138 88; --sky-near: 128 76 40; --sky-win: 255 214 150;
   --haze: radial-gradient(120% 70% at 50% 120%, rgb(255 140 40 / .22), transparent 60%), radial-gradient(70% 50% at 100% -10%, rgb(255 190 120 / .35), transparent 70%);
   color-scheme: light;
 }
@@ -32,9 +30,7 @@
   --lift: 0 0 0 1px rgb(56 232 255 / .04), 0 24px 48px rgb(0 0 0 / .5);
   --kanji: rgb(255 42 133 / .10);
   --corner: rgb(56 232 255 / .65);
-  --hero: radial-gradient(55% 70% at 12% 0%, rgb(255 42 133 / .20), transparent 65%), radial-gradient(70% 80% at 92% 10%, rgb(56 232 255 / .16), transparent 60%), radial-gradient(90% 60% at 60% 115%, rgb(255 120 40 / .30), transparent 65%), linear-gradient(180deg, #0B1322, #05070D);
   --photo: linear-gradient(160deg, #0B1626, #1A1030 50%, #2B1408);
-  --sky-far: 17 23 40; --sky-near: 5 7 13; --sky-win: 255 170 90;
   --haze: radial-gradient(120% 60% at 50% 115%, rgb(255 110 40 / .10), transparent 60%), radial-gradient(60% 45% at 100% -5%, rgb(56 232 255 / .08), transparent 70%), radial-gradient(50% 40% at 0% 30%, rgb(255 42 133 / .05), transparent 70%);
   color-scheme: dark;
 }
@@ -105,15 +101,26 @@
 @keyframes blink { 50% { opacity: 0 } }
 
 /* ── Atmosphere ─────────────────────────────────────────────────────────── */
-/* Rain falls behind the content (night only); scanlines, grain and a vignette sit over everything. */
-.rain { display: none; position: absolute; left: 0; right: 0; top: -200px; height: calc(100% + 200px); will-change: transform; }
-.dark .rain { display: block; }
-.rain-far, .rain-near {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='200'%3E%3Cg stroke='%23A8DCFF' stroke-opacity='.32' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M12 8l-2 22M48 70l-2 18M83 130l-2 26M120 24l-2 16M152 96l-2 24M188 160l-2 18M206 40l-2 20M30 150l-2 22M100 182l-2 14M170 6l-2 18M66 18l-1 12M140 150l-2 20'/%3E%3C/g%3E%3C/svg%3E");
+/* The city behind everything (see Atmosphere.jsx): far photo, mid haze, near glass, then a shade so text stays readable. */
+.city > * { position: absolute; inset: 0; }
+.city picture, .city img, .city canvas { display: block; width: 100%; height: 100%; }
+.city img { object-fit: cover; object-position: 50% 50%; user-select: none; }
+.city-far { transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -11px), 0) scale(1.05); will-change: transform; }
+.city-haze {
+  background: radial-gradient(70% 34% at 58% 80%, rgb(255 110 40 / .10), transparent 70%), radial-gradient(55% 45% at 88% 6%, rgb(56 232 255 / .07), transparent 70%), radial-gradient(40% 40% at 8% 40%, rgb(255 42 133 / .05), transparent 70%);
+  transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -5px), 0) scale(1.03);
 }
-.rain-far { opacity: .45; background-size: 120px 200px; animation: rainfall 1.15s linear infinite; }
-.rain-near { opacity: .6; background-size: 220px 200px; animation: rainfall .62s linear infinite; }
-@keyframes rainfall { from { transform: translateY(0) } to { transform: translateY(200px) } }
+.city-live { opacity: 0; transition: opacity 1.2s cubic-bezier(.2,.7,.2,1); }
+.city-live.is-on { opacity: 1; }
+.city-shade { background: linear-gradient(180deg, rgb(4 6 11 / .06) 0%, rgb(4 6 11 / .26) 45%, rgb(4 6 11 / .58) 100%), linear-gradient(90deg, rgb(4 6 11 / .30), transparent 40%); }
+/* Day: the same skyline as a sun-bleached silhouette in sodium haze. */
+.city-day .city-far img { filter: grayscale(1) sepia(1) saturate(1.7) hue-rotate(-12deg) brightness(1.35) contrast(.85); opacity: .5; }
+.city-day .city-haze { background: radial-gradient(90% 55% at 62% 72%, rgb(255 140 40 / .22), transparent 70%), radial-gradient(60% 50% at 95% 0%, rgb(255 200 140 / .35), transparent 70%); }
+.city-day .city-shade { background: linear-gradient(180deg, rgb(236 207 170 / .30) 0%, rgb(236 207 170 / .58) 45%, rgb(236 207 170 / .82) 100%); }
+
+/* Hero panels are windows onto the city: dark (or sand) on the text side, clear on the right. */
+.hero-window { background: linear-gradient(100deg, rgb(var(--bg) / .80) 0%, rgb(var(--bg) / .50) 40%, rgb(var(--bg) / 0) 85%); }
+.hero-window-m { background: linear-gradient(180deg, rgb(var(--bg) / .62) 0%, rgb(var(--bg) / .30) 65%, rgb(var(--bg) / .08) 100%); }
 
 .scanlines {
   background:
@@ -130,17 +137,6 @@
   opacity: .5;
 }
 
-/* Hero searchlights sweeping through the smog. */
-.beam { position: absolute; bottom: -10%; width: 26%; height: 150%; transform-origin: 50% 100%; pointer-events: none;
-  background: linear-gradient(0deg, rgb(var(--cyan) / .18), rgb(var(--cyan) / 0) 85%); clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0); will-change: transform; }
-.beam-a { left: 52%; animation: sweep 14s ease-in-out infinite alternate; }
-.beam-b { left: 70%; animation: sweep 18s ease-in-out -6s infinite alternate-reverse; background: linear-gradient(0deg, rgb(var(--amber) / .2), rgb(var(--amber) / 0) 85%); }
-:root:not(.dark) .beam { opacity: .55; }
-@keyframes sweep { from { transform: rotate(-24deg) } to { transform: rotate(20deg) } }
-
-.spinner { animation: fly 26s linear infinite; }
-@keyframes fly { from { transform: translate(-60px, 12px) } to { transform: translate(1260px, -18px) } }
-
 /* Vertical neon sign in the hero. */
 .sign { writing-mode: vertical-rl; letter-spacing: .18em; }
 .dark .sign { box-shadow: 0 0 0 1px rgb(var(--verm) / .6), 0 0 22px rgb(var(--verm) / .45), inset 0 0 18px rgb(var(--verm) / .25); }
@@ -148,7 +144,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
-  .rain { display: none !important; }
+  .city-far, .city-haze { transform: none !important; }
 }
 
 @media print { aside, nav, .no-print, .atmo, .scanlines { display: none !important; } }

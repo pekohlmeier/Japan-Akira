@@ -33,7 +33,7 @@ export default {
       // Hard-edged, industrial corners (round avatars and toggles still use rounded-full).
       borderRadius: { chip: '3px', card: '4px', hero: '6px', lg: '4px', xl: '5px' },
       boxShadow: { 'glow-cyan': 'var(--glow-cyan)', 'glow-amber': 'var(--glow-amber)', 'glow-verm': 'var(--glow-verm)', lift: 'var(--lift)' },
-      backgroundImage: { hero: 'var(--hero)', photo: 'var(--photo)' },
+      backgroundImage: { photo: 'var(--photo)' },
       backdropBlur: { glass: '14px' },
       transitionDuration: { fast: '120ms', base: '200ms', slow: '420ms' },
       transitionTimingFunction: { out: 'cubic-bezier(.2,.7,.2,1)', inout: 'cubic-bezier(.65,0,.35,1)' },

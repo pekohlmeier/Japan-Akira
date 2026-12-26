@@ -4,7 +4,7 @@ import { useStore } from '../lib/store'
 import { CITIES, diffDays, fmtDate, fmtShort, todayJST, todayLocal } from '../lib/schedule'
 import { Avatar, Countdown, Empty, Panel, PhotoSlot, StatTile, StatusPill, STATUSES, isUrgent, timeAgo, useMoney, useNow } from '../components/ui'
 import { TYPES } from '../components/DayCard'
-import { NeonSign, Skyline } from '../components/Atmosphere'
+import { NeonSign } from '../components/Atmosphere'
 import { splitTitle, TITLE_KANJI } from '../components/shell'
 import { useNav } from '../App'
 
@@ -71,10 +71,7 @@ function Hero() {
   const t = depTime(f)
   const name = splitTitle(trip.title)
   return (
-    <section className="relative isolate overflow-hidden rounded-hero border border-line bg-hero px-9 pb-9 pt-7">
-      <span aria-hidden className="beam beam-a" />
-      <span aria-hidden className="beam beam-b" />
-      <Skyline className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] w-full" />
+    <section className="hero-window relative isolate overflow-hidden rounded-hero border border-line px-9 pb-9 pt-7">
       <span aria-hidden className="pointer-events-none absolute -right-4 -top-8 select-none font-jp text-[260px] font-bold leading-none text-kanji">東京</span>
       <NeonSign className="absolute right-10 top-24 hidden text-[26px] lg:block">四十歳</NeonSign>
       <div className="relative flex justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
@@ -112,8 +109,7 @@ function MobileHero() {
   const parts = ms => ms > 0 ? { d: Math.floor(ms / 864e5), h: Math.floor(ms % 864e5 / 36e5), m: Math.floor(ms % 36e5 / 6e4), s: Math.floor(ms % 6e4 / 1e3) } : null
   const bp = parts(b), dp = parts(d)
   return (
-    <section className="relative isolate overflow-hidden rounded-hero border border-line bg-hero p-5 pb-16">
-      <Skyline className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] w-full" />
+    <section className="hero-window-m relative isolate overflow-hidden rounded-hero border border-line p-5 pb-16">
       <span aria-hidden className="pointer-events-none absolute -right-3 -top-5 select-none font-jp text-[120px] font-bold leading-none text-kanji">東京</span>
       <div className="relative font-mono text-[11px] uppercase tracking-[0.16em] text-cyan">
         {fmtDate(trip.departDate, { month: 'short', day: '2-digit' })} — {fmtDate(trip.returnDate, { month: 'short', day: '2-digit' })} · {trip.returnDate.slice(0, 4)}

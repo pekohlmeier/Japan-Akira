@@ -62,7 +62,7 @@ export default function App() {
   return (
     <NavCtx.Provider value={go}>
       <div className="min-h-screen sm:pl-[72px] lg:pl-[236px]">
-        <Atmosphere />
+        <Atmosphere mode={mode} />
         <Sidebar sections={SECTIONS} active={tab} go={go} />
         <main className="pb-32 sm:pb-14">
           <MobileHeader mode={mode} onToggleMode={toggleMode} />

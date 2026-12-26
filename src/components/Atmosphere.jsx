@@ -1,116 +1,144 @@
-import { useMemo } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createRainGlass } from '../lib/rainGlass'
 
-// Rain behind the content and a scanline/grain/vignette pass over everything.
-// Both are decorative, ignore the pointer, and switch off for reduced motion and print.
-export function Atmosphere() {
+// The city behind the app: Shinjuku at night seen through a rainy window.
+// Layers, back to front: the city (far), a drifting haze (mid), drops on the glass (near).
+//  · Night on a desktop: the live WebGL scene, paused while the tab is hidden.
+//  · Phones, tablets, reduced motion, or no WebGL2: pre-rendered stills of the same scene.
+//  · Day: the same city as a static sodium-haze silhouette, no rain.
+// Parallax follows the mouse, or the phone's tilt where the browser allows it without asking.
+
+const BG = `${import.meta.env.BASE_URL}bg/`
+// Framing of the photo. The stills in public/bg were baked with these too (desktop and phone).
+export const FRAME = { desktop: { focus: [0.6, 0.4], zoom: 1.25 }, phone: { focus: [0.5, 0.5], zoom: 1.08 } }
+const PHONE = '(max-width: 767px), (pointer: coarse)'
+const REDUCED = '(prefers-reduced-motion: reduce)'
+
+function useMedia(query) {
+  const [on, setOn] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const change = () => setOn(mq.matches)
+    mq.addEventListener('change', change)
+    return () => mq.removeEventListener('change', change)
+  }, [query])
+  return on
+}
+
+const clamp = v => Math.max(-1, Math.min(1, v))
+
+// Where the viewer is "looking from", -1..1 on each axis (y down).
+function useParallaxTarget(enabled) {
+  const target = useRef({ x: 0, y: 0 })
+  useEffect(() => {
+    target.current = { x: 0, y: 0 }
+    if (!enabled) return
+    const move = e => { if (e.pointerType === 'mouse') target.current = { x: (e.clientX / window.innerWidth) * 2 - 1, y: (e.clientY / window.innerHeight) * 2 - 1 } }
+    const tilt = e => { if (e.gamma != null) target.current = { x: clamp(e.gamma / 25), y: clamp((e.beta - 45) / 25) } }
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('deviceorientation', tilt, { passive: true })
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('deviceorientation', tilt) }
+  }, [enabled])
+  return target
+}
+
+// For the still layers: ease toward the target and hand it to CSS, only while something is moving.
+function useCssParallax(root, target, enabled) {
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    if (!enabled) { el.style.removeProperty('--px'); el.style.removeProperty('--py'); return }
+    let raf = 0
+    const cur = { x: 0, y: 0 }
+    const step = () => {
+      const t = target.current
+      cur.x += (t.x - cur.x) * 0.08
+      cur.y += (t.y - cur.y) * 0.08
+      el.style.setProperty('--px', cur.x.toFixed(4))
+      el.style.setProperty('--py', cur.y.toFixed(4))
+      raf = Math.abs(t.x - cur.x) + Math.abs(t.y - cur.y) > 0.002 ? requestAnimationFrame(step) : 0
+    }
+    const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(step) }
+    window.addEventListener('pointermove', kick, { passive: true })
+    window.addEventListener('deviceorientation', kick, { passive: true })
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', kick); window.removeEventListener('deviceorientation', kick) }
+  }, [root, target, enabled])
+}
+
+function Still({ layer, className }) {
   return (
-    <>
-      <div aria-hidden className="atmo pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="rain rain-far" />
-        <div className="rain rain-near" />
-      </div>
-      <div aria-hidden className="scanlines pointer-events-none fixed inset-0 z-[70]" />
-    </>
+    <picture className={className}>
+      <source media="(max-width: 767px)" type="image/avif" srcSet={`${BG}glass-m-${layer}.avif`} />
+      <source media="(max-width: 767px)" type="image/webp" srcSet={`${BG}glass-m-${layer}.webp`} />
+      <source type="image/avif" srcSet={`${BG}glass-${layer}.avif`} />
+      <img src={`${BG}glass-${layer}.webp`} alt="" decoding="async" draggable={false} />
+    </picture>
   )
 }
 
-// Small seeded PRNG, so the skyline is the same on every render and every visit.
-function rng(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-const W = 1200, H = 260
-
-function layer(seed, { minH, maxH, minW, maxW, lit, skip }) {
-  const r = rng(seed)
-  const blocks = [], windows = []
-  for (let x = -10; x < W;) {
-    const w = minW + r() * (maxW - minW)
-    const h = minH + r() * (maxH - minH)
-    if (!skip || x + w < skip[0] || x > skip[1]) {
-      blocks.push({ x, w, h, spire: r() > 0.86 })
-      for (let y = H - h + 8; y < H - 6; y += 7) {
-        for (let wx = x + 3; wx < x + w - 4; wx += 6) {
-          if (r() < lit) windows.push({ x: wx, y, cyan: r() > 0.82 })
-        }
+function LiveGlass({ target, onFail }) {
+  const ref = useRef(null)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const canvas = ref.current
+    let glass = null, raf = 0, last = 0, dead = false, shown = false, cleanup = () => {}
+    const t0 = performance.now(), cur = { x: 0, y: 0 }
+    const img = new Image()
+    img.decoding = 'async'
+    img.onerror = () => { if (img.src.endsWith('.avif')) img.src = `${BG}city.webp`; else if (!dead) onFail() }
+    img.onload = () => {
+      if (dead) return
+      glass = createRainGlass(canvas, img, FRAME.desktop)
+      if (!glass) return onFail()
+      const size = () => glass.resize(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, 1.25, 2400 / window.innerWidth))
+      const frame = now => {
+        raf = requestAnimationFrame(frame)
+        if (now - last < 32) return // ~30 fps is plenty for rain
+        last = now
+        const t = target.current
+        cur.x += (t.x - cur.x) * 0.1
+        cur.y += (t.y - cur.y) * 0.1
+        glass.draw((now - t0) / 1000 + 40, cur.x, -cur.y)
+        if (!shown) { shown = true; setOn(true) }
       }
+      const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame) }
+      const stop = () => { cancelAnimationFrame(raf); raf = 0 }
+      const visibility = () => (document.hidden ? stop() : start())
+      const lost = e => { e.preventDefault(); stop(); onFail() }
+      size()
+      window.addEventListener('resize', size)
+      document.addEventListener('visibilitychange', visibility)
+      canvas.addEventListener('webglcontextlost', lost)
+      start()
+      cleanup = () => { stop(); window.removeEventListener('resize', size); document.removeEventListener('visibilitychange', visibility); canvas.removeEventListener('webglcontextlost', lost) }
     }
-    x += w + r() * 3
-  }
-  return { blocks, windows }
+    img.src = `${BG}city.avif`
+    return () => { dead = true; cleanup(); glass?.destroy() }
+  }, [target, onFail])
+  return <canvas ref={ref} className={`city-live ${on ? 'is-on' : ''}`} />
 }
 
-// A stepped megastructure on the right of the skyline.
-function ziggurat(cx, base, height, steps) {
-  const pts = [], bands = []
-  for (let i = 0; i <= steps; i++) {
-    const half = base / 2 - (i * base) / (2 * steps + 2)
-    const y = H - (i * height) / steps
-    pts.push([cx - half, y])
-    if (i < steps) pts.push([cx - half, y - height / steps])
-    if (i > 0 && i < steps) bands.push({ x1: cx - half, x2: cx + half, y })
-  }
-  const left = pts.map(([x, y]) => `${x},${y}`)
-  const right = [...pts].reverse().map(([x, y]) => `${2 * cx - x},${y}`)
-  return { points: [...left, ...right].join(' '), bands }
-}
-
-export function Skyline({ className = '' }) {
-  const { far, near, zig } = useMemo(() => ({
-    far: layer(40, { minH: 70, maxH: 205, minW: 18, maxW: 54, lit: 0.05, skip: [790, 1050] }),
-    near: layer(24, { minH: 26, maxH: 120, minW: 26, maxW: 70, lit: 0.09 }),
-    zig: ziggurat(920, 300, 215, 7),
-  }), [])
-  const win = 'rgb(var(--sky-win))'
+export function Atmosphere({ mode }) {
+  const night = mode !== 'day'
+  const phone = useMedia(PHONE)
+  const reduced = useMedia(REDUCED)
+  const [glFailed, setGlFailed] = useState(false)
+  const fail = useRef(() => setGlFailed(true)).current
+  const live = night && !phone && !reduced && !glFailed
+  const root = useRef(null)
+  const target = useParallaxTarget(!reduced)
+  useCssParallax(root, target, !reduced && !live)
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="j40-smog" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="rgb(var(--amber))" stopOpacity="0" />
-          <stop offset="1" stopColor="rgb(var(--amber))" stopOpacity=".22" />
-        </linearGradient>
-      </defs>
-      <g fill="rgb(var(--sky-far))">
-        {far.blocks.map((b, i) => (
-          <g key={i}>
-            <rect x={b.x} y={H - b.h} width={b.w} height={b.h} />
-            {b.spire && <rect x={b.x + b.w / 2 - 1} y={H - b.h - 24} width="2" height="24" />}
-          </g>
-        ))}
-      </g>
-      <g fill={win} opacity=".55">{far.windows.map((w, i) => <rect key={i} x={w.x} y={w.y} width="2" height="3" fill={w.cyan ? 'rgb(var(--cyan))' : undefined} />)}</g>
-
-      <polygon points={zig.points} fill="rgb(var(--sky-far))" />
-      <g stroke="rgb(var(--amber))" strokeWidth="1.2" opacity=".55" className="route-glow" style={{ color: 'rgb(var(--amber))' }}>
-        {zig.bands.map((b, i) => <line key={i} x1={b.x1 + 6} x2={b.x2 - 6} y1={b.y + 3} y2={b.y + 3} strokeDasharray="3 5" />)}
-      </g>
-
-      <rect y={H * 0.45} width={W} height={H * 0.55} fill="url(#j40-smog)" />
-
-      <g fill="rgb(var(--sky-near))">
-        {near.blocks.map((b, i) => (
-          <g key={i}>
-            <rect x={b.x} y={H - b.h} width={b.w} height={b.h} />
-            {b.spire && <rect x={b.x + 4} y={H - b.h - 14} width="8" height="14" />}
-          </g>
-        ))}
-      </g>
-      <g fill={win} opacity=".8">{near.windows.map((w, i) => <rect key={i} x={w.x} y={w.y} width="2.5" height="3" fill={w.cyan ? 'rgb(var(--cyan))' : undefined} />)}</g>
-
-      {/* Aircraft-warning lights, and a flying car drifting across. */}
-      <circle cx="920" cy={H - 222} r="2.4" fill="rgb(var(--verm))" className="flicker" />
-      <circle cx="312" cy={H - 212} r="1.8" fill="rgb(var(--verm))" className="flicker" />
-      <g className="spinner">
-        <rect x="0" y="54" width="34" height="1.2" fill="rgb(var(--cyan))" opacity=".35" />
-        <circle cx="36" cy="54.6" r="2" fill="rgb(var(--cyan))" />
-        <circle cx="30" cy="54.6" r="1.2" fill="rgb(var(--verm))" />
-      </g>
-    </svg>
+    <>
+      <div ref={root} aria-hidden className={`atmo city ${night ? 'city-night' : 'city-day'} pointer-events-none fixed inset-0 -z-10 overflow-hidden`}>
+        <Still layer="far" className="city-far" />
+        <div className="city-haze" />
+        {night && !live && <Still layer="drops" className="city-drops" />}
+        {live && <LiveGlass target={target} onFail={fail} />}
+        <div className="city-shade" />
+      </div>
+      <div aria-hidden className="scanlines pointer-events-none fixed inset-0 z-[70]" />
+    </>
   )
 }
 
